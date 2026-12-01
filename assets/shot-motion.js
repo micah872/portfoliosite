@@ -50,6 +50,9 @@ export const shotMotionShader = `
   vec3 carryAcrossCut(vec3 film, vec2 filmUv) {
     vec2 uv = screenUv;
     float t = matchTime;
+    float envelope = smoothstep(0.0, .32, t) * (1.0 - smoothstep(.56, 1.0, t));
+    // One way out of this function. (Returning from inside the branches makes Direct3D warn that the result may be unset.)
+    vec3 result = film;
     if (matchKind == 1.0) {
       // Take the movement of the bay across the cut, into the lantern's reflection.
       float settle = smoothstep(0.0, .26, t) * (1.0 - smoothstep(.54, 1.0, t));
@@ -67,20 +70,16 @@ export const shotMotionShader = `
       vec3 shifted = texture2D(frameMap, filmUv + frameScale * bend * band * settle).rgb;
       vec3 source = texture2D(frameMap, filmUv).rgb;
       vec3 reflection = mix(vec3(.014, .21, .13), vec3(.29, .12, .019), travel);
-      return max(film + (shifted - source) * band * .74
+      result = max(film + (shifted - source) * band * .74
         + reflection * band * settle * broken * pow(max(wave, 0.0), 5.0), vec3(0.0));
-    }
-    if (matchKind == 2.0) {
+    } else if (matchKind == 2.0) {
       // Let the rail catch a passing glint. The bridge lands in stillness.
       float rail = uv.y - (1.53 * (uv.x - .451) + .010);
       float edge = softBeat(rail * 133.0);
       float glint = shotMask(uv, vec2(.463 + t * .132, .03 + t * .204), vec2(23.0, 6.2));
       float railGrain = .51 + .49 * smoothstep(-.2, .79, sin(uv.x * 166.0 + uv.y * 15.0));
-      return film + vec3(.084, .035, .082) * edge * glint * railGrain * smoothstep(.02, .48, t);
-    }
-
-    float envelope = smoothstep(0.0, .32, t) * (1.0 - smoothstep(.56, 1.0, t));
-    if (matchKind == 3.0) {
+      result = film + vec3(.084, .035, .082) * edge * glint * railGrain * smoothstep(.02, .48, t);
+    } else if (matchKind == 3.0) {
       // The karaoke wall leaves a colored reflection that resolves into the diner glass.
       float side = mix(.23, .55, smoothstep(.12, .83, t));
       float room = shotMask(uv, vec2(side, .64), vec2(11.8, 3.1));
@@ -90,10 +89,8 @@ export const shotMotionShader = `
         : smoothstep(.24, .43, uv.x) * (1.0 - smoothstep(.63, .78, uv.x))
           * smoothstep(.38, .56, uv.y);
       vec3 color = mix(vec3(.019, .103, .189), vec3(.097, .15, .096), smoothstep(.20, .76, t));
-      return film + color * contained * envelope * (.60 * room + .57 * glimmer);
-    }
-
-    if (matchKind == 4.0) {
+      result = film + color * contained * envelope * (.60 * room + .57 * glimmer);
+    } else if (matchKind == 4.0) {
       // Violet between the two faces carries into the haze in front of Joi.
       float handoff = smoothstep(.22, .78, t);
       vec2 center = mix(vec2(.525, .49), vec2(.465, .52), handoff);
@@ -101,10 +98,8 @@ export const shotMotionShader = `
       float violet = smoothstep(.025, .30, max(film.r, film.b) - film.g);
       float grain = .67 + .33 * sin(uv.y * 82.0 - t * 4.7);
       vec3 ink = mix(vec3(.13, .026, .102), vec3(.078, .031, .145), handoff);
-      return film + ink * glow * violet * envelope * grain;
-    }
-
-    if (matchKind == 5.0) {
+      result = film + ink * glow * violet * envelope * grain;
+    } else if (matchKind == 5.0) {
       // A broken shadow on the tree continues across the ground in the next shot.
       float side = mix(.58, .83, smoothstep(.08, .83, t));
       float above = look == 8.0 ? .72 : .76;
@@ -112,10 +107,9 @@ export const shotMotionShader = `
       float leaves = smoothstep(-.20, .60, sin(uv.x * 63.0 + uv.y * 17.0 - t * 3.3)
         * sin(uv.y * 28.0 - uv.x * 19.0 + t * 4.9));
       float chink = softBeat((uv.x + .084 * uv.y - side - .065) * 39.0);
-      return film * (1.0 - .31 * gap * leaves * envelope)
+      result = film * (1.0 - .31 * gap * leaves * envelope)
         + vec3(.071, .044, .019) * gap * envelope * chink * (1.0 - leaves);
-    }
-
+    } else {
     // The sloping light on the stairs tips into the stage follow spot.
     float side = mix(.16, .37, t);
     vec2 beam = vec2(uv.x + .22 * (uv.y - .48), uv.y);
@@ -123,7 +117,9 @@ export const shotMotionShader = `
     float dust = .81 + .19 * sin(uv.y * 35.0 + t * 6.1 + sin(uv.x * 54.0));
     float surface = look == 12.0 ? smoothstep(.12, .69, film.g) : smoothstep(.018, .25, film.r);
     vec3 silver = mix(vec3(.10, .13, .116), vec3(.14, .111, .126), smoothstep(.17, .85, t));
-    return film + silver * column * envelope * dust * surface;
+    result = film + silver * column * envelope * dust * surface;
+    }
+    return result;
   }
 
   float mote(vec2 uv, vec2 cells, vec2 flow, float seed) {
@@ -174,10 +170,12 @@ export const shotMotionShader = `
     float t = shotTime;
     vec3 delta = vec3(0.0);
 
-    if (look == 1.0) return animateJoiShot(film);
-    if (look == 2.0) return mix(film, festival(film, uv), shotMotion);
-
-    if (look == 3.0) {
+    // One way out of this function. (Returning from inside the branches makes Direct3D warn that the result may be unset.)
+    vec3 whole = film;
+    float settled = 0.0;
+    if (look == 1.0) { whole = animateJoiShot(film); settled = 1.0; }
+    else if (look == 2.0) { whole = mix(film, festival(film, uv), shotMotion); settled = 1.0; }
+    else if (look == 3.0) {
       // A passing car crosses only the panes between the two diners.
       float passTime = mod(t, 10.2);
       vec2 point = vec2(-.15 + passTime * .235, .32 + .046 * sin(passTime * .8));
@@ -337,7 +335,7 @@ export const shotMotionShader = `
         + vec3(.014, .19, .115) * (glitter * bay * slender * green * (.13 + .87 * broken)
           + (beacon + .16 * halo) * green * .69);
     }
-    return max(film + delta * shotMotion, vec3(0.0));
+    return settled > 0.5 ? whole : max(film + delta * shotMotion, vec3(0.0));
   }
 `;
 

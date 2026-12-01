@@ -437,20 +437,17 @@ function tick(now) {
   const gap = now - last;
   const dt = gap > 120 || gap < 1 ? 16 : Math.min(48, gap);
   last = now;
-  // On the way back up the script moves the page, in the same frame that places him, so the two cannot drift apart.
-  const back = !!ride;
-  const S = back ? haul(now) : scrollY;
-  const goal = timed ? timed.e * (c.n - 1) : back ? Math.min(indexFor(S), at) : Math.max(indexFor(S), at);
+  // On the way back up the script moves him and the page together, in this same frame, so the two cannot drift apart.
+  const was = at, back = !!ride;
+  const S = back ? haul(now, dt) : scrollY;
+  const goal = timed ? timed.e * (c.n - 1) : back ? at : Math.max(indexFor(S), at);
   // The scroll says where he is headed. He gets there on his own momentum: quick to start, easing in as he
   // arrives, so a notch of the wheel is a glide and not a jump. Slower on the run in from the top of the page.
-  const was = at;
   if (timed || still.matches) at = goal;
-  else at += (goal - at) * (1 - Math.exp(-dt / (arriving ? 430 : 105)));
+  else if (!back) at += (goal - at) * (1 - Math.exp(-dt / (arriving ? 430 : 105)));
   if (Math.abs(goal - at) < .03) { at = goal; arriving = false; }
   const moving = still.matches ? 0 : clamp(Math.abs(at - was) / dt / .06, 0, 1);
   trail(at, moving > .04 && at > was, now);
-  // The page gets to the top a moment before he does: the rewind is over when he has caught it up.
-  if (ride && ride.done && Math.abs(goal - at) < .05) endRewind();
   // Coming down off a jump he takes the landing in his legs: a quick dip that springs back.
   if (c.landings.some(l => l > was && l <= at)) impact = moving;
   impact *= Math.exp(-dt / 130);
@@ -532,8 +529,11 @@ function rewind() {
     if (still.matches && course && started && !timed) { wipe(); at = indexFor(0); trail(at); queue(); }
     return;
   }
-  // from and sent: where the page was when it began, and where this last put it. length: milliseconds to the top.
-  ride = { t0: performance.now(), from, sent: from, length: clamp(1100 + from * .5, 1800, 3400), done: false };
+  // He sets the pace and the page follows. a0 and a1: where he is on his line and where the top of the page has him.
+  // page and sent: where the page is being eased to, and where this last put it. length: milliseconds, by how far
+  // he has to go along his line, so a long run back takes longer than a short one but never drags.
+  const a1 = indexFor(0);
+  ride = { t0: performance.now(), a0: at, a1, page: from, sent: from, length: clamp(1500 + (at - a1), 2200, 4800) };
   arriving = false; turnGoal = 0;
   for (const [name, opts] of HANDS) addEventListener(name, endRewind, opts);
   queue();
@@ -547,15 +547,29 @@ function endRewind() {
   queue();
 }
 
-// Moves the page for this frame of the rewind and answers with where it now is.
-function haul(now) {
+// The scroll position that has him at point k of his line: the reverse of indexFor.
+function scrollFor(k) {
+  let lo = 0, hi = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (indexFor(mid) < k) lo = mid; else hi = mid; }
+  return hi;
+}
+
+// One frame of the rewind: moves him back along his line by the clock, brings the page after him, and answers
+// with where the page now is. The page is eased towards him and not pinned to him: on a traverse he covers a lot
+// of ground for very little height, and a page pinned to that would stop and start.
+function haul(now, dt) {
   const r = ride;
   // If the page is not where this last put it, something else moved it (the scrollbar, say): it is theirs.
   if (Math.abs(scrollY - r.sent) > 3) { endRewind(); return scrollY; }
   const g = clamp((now - r.t0) / r.length, 0, 1);
-  scrollTo(0, r.from * (1 - g * g * g * (g * (g * 6 - 15) + 10)));
-  r.done = g === 1;
-  return r.sent = scrollY;
+  at = mix(r.a0, r.a1, g * g * g * (g * (g * 6 - 15) + 10));
+  // Only ever up: if he started below the window, he comes up into it before the page moves.
+  r.page += (Math.min(scrollFor(at), r.page) - r.page) * (1 - Math.exp(-dt / 110));
+  if (g === 1 && r.page < 1.5) r.page = 0;
+  scrollTo(0, r.page);
+  r.sent = scrollY;
+  if (g === 1 && !r.page) endRewind();
+  return r.sent;
 }
 document.querySelectorAll('.totop').forEach(b => b.addEventListener('click', e => { e.preventDefault(); rewind(); }));
 

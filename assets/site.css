@@ -208,6 +208,7 @@ canvas.snow.melt { opacity: 0; transition: opacity .5s; }
 @media (max-width: 1199px) {
   .site {
     max-width: 500px;
+    /* (On a tablet the column is wider: see the tablet rule further down.) */
     --gut: 5.1cqw; --slope: 11.3cqw; --hair: .4cqw;
     --fs-nm: 19cqw; --fs-h: 11cqw; --fs-org: 7.4cqw; --fs-lede: 4.36cqw; --fs-body: 3.75cqw; --fs-cap: 3.3cqw; --fs-small: 3.85cqw;
     --ski: 15cqw;
@@ -228,7 +229,11 @@ canvas.snow.melt { opacity: 0; transition: opacity .5s; }
   .hero .hi { margin-bottom: 1.6cqw; font-size: 8.4cqw; }
   .hero .body, .hero .lede + .body { margin-top: 3.4cqw; width: 76cqw; }
   .socials { margin-top: 2.6cqw; margin-left: -1.7cqw; }
-  .socials a { height: 11.3cqw; padding: 0 1.7cqw; }
+  /* Icons a thumb wide (4.8 of icon and 2.9 either side: about 41px on a phone), which is as wide as the row can
+     go and still end short of his lane on the right. The address keeps its own padding so its first letter stays
+     on the column's left edge. */
+  .socials a { height: 11.3cqw; padding: 0 2.9cqw; }
+  .socials .mail a { padding: 0 1.7cqw; }
   .socials .mail a { padding-right: 2.6cqw; }
   .socials svg { width: 4.8cqw; height: 4.8cqw; }
 
@@ -325,6 +330,10 @@ canvas.snow.melt { opacity: 0; transition: opacity .5s; }
 @media (max-width: 1199px) {
   .webgl-theater .theater-return { max-width: 500px; height: 17.9cqw; }
   .webgl-theater .theater-back { left: 5.1cqw; height: 17.9cqw; font-size: 3.85cqw; }
+}
+/* A tablet is given the narrow drawing, but more of it: 500 across leaves a tablet mostly margin. */
+@media (min-width: 700px) and (max-width: 1199px) {
+  .site, .webgl-theater .theater-return { max-width: 620px; }
 }
 /* The way into the theater. The room is dark, and the light that shows it spreads from the screen. */
 .intro { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #050506; cursor: pointer; }

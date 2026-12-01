@@ -141,8 +141,8 @@ function stillPage() {
   return new Promise(resolve => {
     const check = () => {
       const quiet = window.flBusy ? 0 : performance.now() - scrolledAt;
-      if (dialog.open || quiet >= 400) resolve();
-      else setTimeout(check, 400 - quiet);
+      if (dialog.open || quiet >= 1400) resolve();
+      else setTimeout(check, 1400 - quiet);
     };
     setTimeout(check);
   });
