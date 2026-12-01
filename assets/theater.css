@@ -1,0 +1,427 @@
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('fonts/barlow-condensed.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Klee One';
+  src: url('fonts/klee-one.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url('fonts/newsreader.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.theater-launch-header { position: relative; }
+.theater-launch-header .theater-entry {
+  position: absolute;
+  top: .625rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.theater-launch-header .theater-entry:hover { color: var(--ink); }
+.theater-entry-mark {
+  display: block;
+  width: 36px;
+  height: 22px;
+}
+@media (max-width: 44rem) {
+  .theater-launch-header .theater-entry { top: .5rem; }
+}
+.theater-open {
+  overflow: hidden;
+  --theater-travel: 365ms cubic-bezier(.26, .68, .22, 1);
+}
+.theater-open #portfolio-shell {
+  transition: transform var(--theater-travel), opacity var(--theater-travel);
+}
+.theater-raised #portfolio-shell {
+  transform: translateY(1.15rem);
+  opacity: .73;
+}
+
+.webgl-theater {
+  --theater-ink: #f1e9e3;
+  --theater-muted: #c0b4ad;
+  --theater-gold: #e0bea0;
+  box-sizing: border-box;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: #08090d;
+  color: var(--theater-ink);
+  color-scheme: dark;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  position: fixed;
+  inset: 0;
+  transform: translate3d(0, -101%, 0);
+  transition: transform var(--theater-travel);
+}
+.webgl-theater.is-raised { transform: translate3d(0, 0, 0); }
+.webgl-theater::backdrop { background: transparent; }
+.webgl-theater button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 .72rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: 400 .85rem/1.3 system-ui, sans-serif;
+  color: var(--theater-ink);
+  cursor: pointer;
+}
+.webgl-theater button:hover,
+.webgl-theater button[aria-pressed="true"] { color: var(--theater-gold); }
+.webgl-theater button:focus-visible { outline: 1px solid var(--theater-gold); outline-offset: 3px; }
+.webgl-theater .theater-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #08090d;
+}
+.webgl-theater .theater-opening-plate,
+.webgl-theater .theater-opening-plate img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.webgl-theater .theater-opening-plate img { display: block; object-fit: fill; }
+.webgl-theater .theater-canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 130ms ease-out;
+}
+.webgl-theater .theater-stage.is-live .theater-canvas { opacity: 1; }
+.webgl-theater .theater-stage.is-flat .theater-opening-plate { visibility: hidden; }
+.webgl-theater .theater-projection {
+  position: absolute;
+  top: var(--screen-top, 40%);
+  left: var(--screen-left, 10%);
+  width: var(--screen-width, 80%);
+  height: var(--screen-height, 20%);
+  container-type: inline-size;
+  pointer-events: none;
+}
+.webgl-theater .theater-stage.is-flat .theater-projection {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, calc(72dvh * 2.29), 60rem);
+  height: auto;
+}
+.webgl-theater .theater-fallback {
+  display: block;
+  width: 100%;
+  aspect-ratio: 11.06 / 4.82;
+  object-fit: cover;
+}
+.webgl-theater .theater-caption {
+  position: absolute;
+  inset: 0;
+  color: var(--theater-ink);
+  opacity: var(--caption-light, 1);
+}
+.webgl-theater .theater-title-study {
+  position: absolute;
+  top: 31%;
+  left: 63.5%;
+  width: 33.5%;
+  color: #f5d9ef;
+  font: 500 clamp(.69rem, 3.35cqi, 2.3rem)/1.05 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-shadow: 1px 0 #ba528d, -1px 0 #63a6c8, 0 0 .52em #703561;
+}
+.webgl-theater .theater-title-study span {
+  display: block;
+  color: #91bfd7;
+  font-size: .77em;
+  letter-spacing: .32em;
+  margin-top: .26em;
+}
+.webgl-theater .theater-caption .theater-quote {
+  position: absolute;
+  margin: 0;
+  font: 400 clamp(.9rem, 3.34cqi, 2.4rem)/1.06 Newsreader, Georgia, serif;
+  color: inherit;
+  border: 0;
+  animation: none;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.webgl-theater [data-study="joi"] .theater-caption .theater-quote {
+  color: #f6edf5;
+  font: 500 clamp(.93rem, 4.05cqi, 2.9rem)/.99 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  letter-spacing: .015em;
+}
+.webgl-theater [data-study="joi"] .theater-quote em {
+  color: #efa8d5;
+  font-style: normal;
+  font-weight: inherit;
+}
+.webgl-theater .theater-quote.is-decoding > span:not(.quote-transmission) {
+  opacity: .56;
+}
+.webgl-theater .quote-transmission {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.webgl-theater .signal-glyph {
+  position: absolute;
+  color: #82d8e9;
+  text-shadow: -.04em 0 #bb4a93, .06em 0 rgb(57 159 203 / .45);
+  font-size: .81em;
+  font-family: ui-monospace, Consolas, monospace;
+  text-align: center;
+}
+.webgl-theater .signal-glyph:nth-child(3n) {
+  color: #e894c9;
+}
+.webgl-theater .signal-glyph.is-locked {
+  color: var(--final-ink);
+  font: inherit;
+  font-size: 1em;
+  text-align: left;
+  text-shadow: 0 1px 7px #130a1c;
+}
+.webgl-theater [data-study="silent"] .theater-caption .theater-quote {
+  top: 45%;
+  left: 9%;
+  right: 56%;
+  color: #173b48;
+  font: 600 clamp(.87rem, 3.63cqi, 2.65rem)/1.10 'Klee One', Georgia, serif;
+  letter-spacing: -.026em;
+}
+.webgl-theater [data-study="silent"] .theater-quote > span {
+  display: block;
+}
+.webgl-theater [data-study="silent"] .theater-quote > span + span {
+  color: #275565;
+}
+.webgl-theater [data-study="didi"] .theater-quote {
+  top: 12%;
+  left: 26%;
+  right: 26%;
+  color: #fff2da;
+  text-align: center;
+  letter-spacing: -.024em;
+  text-shadow: 0 2px 6px #161714, 0 1px 2px #101410;
+}
+.webgl-theater [data-study="didi"] .theater-quote > span {
+  display: block;
+  text-wrap: balance;
+}
+.webgl-theater [data-study="didi"] .theater-quote > span + span {
+  color: #f1e1ca;
+  margin-top: .31em;
+  font-size: .91em;
+}
+@container (max-width: 420px) {
+  .webgl-theater [data-study="silent"] .theater-caption .theater-quote {
+    top: 43%;
+    left: 7%;
+    right: 54%;
+  }
+  .webgl-theater [data-study="didi"] .theater-caption .theater-quote {
+    top: 10%;
+    left: 23%;
+    right: 23%;
+    font-size: .97rem;
+  }
+}
+.webgl-theater [data-layout="scene"] .theater-quote,
+.webgl-theater [data-layout="split"] .theater-quote {
+  color: var(--program-ink);
+  font-size: clamp(.8rem, var(--program-size), 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -.012em;
+  text-shadow: 0 1px 4px #111014, 0 0 11px rgb(13 11 16 / .62);
+}
+.webgl-theater [data-face="condensed"] .theater-quote {
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-weight: 500;
+  letter-spacing: .012em;
+}
+.webgl-theater [data-dark-ink] .theater-quote {
+  text-shadow: 0 1px 8px rgb(228 242 251 / .36);
+}
+.webgl-theater [data-layout="scene"] .theater-quote {
+  top: var(--program-top);
+  left: var(--program-left);
+  width: var(--program-width);
+  text-align: var(--program-align);
+  text-wrap: balance;
+}
+.webgl-theater [data-layout="scene"] .theater-quote > span:not(.quote-transmission) {
+  display: block;
+}
+.webgl-theater [data-layout="scene"] .theater-quote > span + span:not(.quote-transmission) {
+  margin-top: .22em;
+}
+.webgl-theater [data-layout="split"] .theater-quote {
+  inset: 0;
+}
+.webgl-theater [data-layout="split"] .theater-quote > span {
+  position: absolute;
+  top: var(--program-top);
+  left: 5%;
+  width: 26%;
+  text-wrap: balance;
+}
+.webgl-theater [data-layout="split"] .theater-quote > span + span {
+  top: calc(var(--program-top) + 10%);
+  left: 69%;
+  text-align: right;
+}
+.webgl-theater [data-study="lost"] .theater-quote > span + span,
+.webgl-theater [data-study="kubo"] .theater-quote > span + span {
+  font-style: italic;
+}
+.webgl-theater [data-study="everything"] .theater-quote > span + span {
+  color: #ffe9a5;
+}
+.webgl-theater [data-study="jujutsu"] .theater-quote {
+  letter-spacing: .025em;
+  text-shadow: -.025em 0 #284b77, .06em 0 #202037, 0 1px 4px #101014;
+}
+.webgl-theater [data-study="titan"] .theater-quote {
+  letter-spacing: .01em;
+  text-shadow: 0 2px 5px #26180f;
+}
+.webgl-theater [data-study="vinland"] .theater-quote > span + span {
+  color: #ddc6a1;
+}
+.webgl-theater [data-study="entergalactic"] .theater-quote > span + span {
+  color: #ffd39f;
+}
+.webgl-theater [data-study="bebop"] .theater-quote {
+  font-variant: small-caps;
+  letter-spacing: .026em;
+}
+.webgl-theater [data-study="swan"] .theater-quote {
+  text-shadow: 0 0 .55em #60474d, 0 1px 5px #201821;
+}
+.webgl-theater [data-study="gatsby"] .theater-quote > span + span {
+  color: #bedad3;
+}
+.webgl-theater .is-flat [data-grounded] .theater-caption::before {
+  content: '';
+  position: absolute;
+  inset: 42% 0 0;
+  background: linear-gradient(transparent, rgb(4 3 6 / .58));
+}
+@container (max-width: 440px) {
+  .webgl-theater [data-layout="scene"] .theater-quote {
+    top: var(--program-top-small);
+    text-wrap: wrap;
+  }
+  .webgl-theater [data-layout="split"] .theater-quote > span {
+    text-wrap: wrap;
+  }
+  .webgl-theater [data-study="lost"] .theater-quote {
+    top: 10%;
+    left: 5%;
+  }
+  .webgl-theater [data-study="perks"] .theater-quote {
+    left: 49%;
+    width: 46%;
+  }
+}
+.webgl-theater .theater-film-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.webgl-theater [data-printed-quote] .theater-caption .theater-quote {
+  clip-path: inset(50%);
+}
+.webgl-theater [hidden] { display: none !important; }
+.webgl-theater .theater-loading {
+  position: absolute;
+  inset: 50% 1rem auto;
+  margin: 0;
+  text-align: center;
+  color: var(--theater-muted);
+  font-size: .9rem;
+}
+.webgl-theater .theater-return {
+  position: absolute;
+  z-index: 2;
+  top: env(safe-area-inset-top);
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  min-height: 4.5rem;
+  pointer-events: none;
+}
+/* The way back is the site's wordmark: the header's type, size, color, and place, so it does not
+   move or change when the theater opens. Like the header's, it keeps its color under the pointer. */
+.webgl-theater .theater-back {
+  min-height: 44px;
+  padding: 0;
+  pointer-events: auto;
+  color: var(--ink, #ecebe8);
+  font: 650 1rem/1.55 var(--sans, system-ui, sans-serif);
+  letter-spacing: -.02em;
+}
+.webgl-theater .theater-back:hover { color: var(--ink, #ecebe8); }
+.webgl-theater .theater-advance {
+  position: absolute;
+  display: block;
+  inset: 0;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 22rem) {
+  .theater-launch-header .wordmark,
+  .webgl-theater .theater-back.domain-link {
+    font-size: clamp(.95rem, 5.55vw, 1.18rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theater-open { --theater-travel: 0ms; }
+  .webgl-theater .theater-canvas { transition: none; }
+}
+
+/* Only seen when someone opens the theater before its shaders are ready. Opacity alone, so it keeps moving on a busy page. */
+.webgl-theater .theater-loading { animation: theater-wait 1.5s ease-in-out infinite alternate; }
+@keyframes theater-wait { from { opacity: .4; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .webgl-theater .theater-loading { animation: none; } }

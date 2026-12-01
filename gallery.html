@@ -1,328 +1,90 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f0f0d">
-  <title>camera roll — micah gao</title>
-  <meta name="description" content="photos by micah gao.">
-  <!-- Cloudflare Pages 308-redirects gallery.html to /gallery; canonical must be the final URL -->
-  <link rel="canonical" href="https://micahgao.com/gallery">
-  <meta property="og:title" content="camera roll — micah gao">
-  <meta property="og:description" content="photos by micah gao.">
-  <meta property="og:url" content="https://micahgao.com/gallery">
-  <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='3' y='3' width='58' height='58' fill='%23f5f5f5' stroke='%230a0a0a' stroke-width='4'/><text x='32' y='49' font-family='Courier New, Courier, monospace' font-size='52' font-weight='700' text-anchor='middle' fill='%230a0a0a'>m</text></svg>">
-  <script>
-    /* set theme before first paint to avoid flash */
-    (function () {
-      var t = localStorage.getItem('theme');
-      if (t !== 'light' && t !== 'dark') t = 'dark';
-      document.documentElement.dataset.theme = t;
-      document.querySelector('meta[name="theme-color"]')
-        .setAttribute('content', t === 'dark' ? '#0f0f0d' : '#fafafa');
-    })();
-  </script>
-  <style>
-    :root {
-      /* dark (default) */
-      --bg: #0f0f0d;
-      --fg: #f0eee8;
-      --fg-soft: #a8a49a;
-      --fg-faint: #6b675e;
-      --line: #262420;
-      --accent: #e06055;
-      --noise-opacity: 0.07;
-      color-scheme: dark;
-      --container: 1200px;
-      --gutter: clamp(24px, 5vw, 64px);
-    }
-    :root[data-theme="light"] {
-      --bg: #fafafa;
-      --fg: #0a0a0a;
-      --fg-soft: #555;
-      --fg-faint: #999;
-      --line: #e5e5e5;
-      --accent: #c44545;
-      --noise-opacity: 0.05;
-      color-scheme: light;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
-    html {
-      /* Safari 26 samples the ROOT background for the status-bar backdrop;
-         without this, page text composites behind the Dynamic Island */
-      background: var(--bg);
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--fg);
-      font-family: 'Courier New', Courier, ui-monospace, monospace;
-      font-size: clamp(16px, 1.05vw, 18px);
-      line-height: 1.6;
-      font-weight: 400;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      transition: background 0.3s ease, color 0.3s ease;
-    }
-    ::selection { background: var(--accent); color: var(--bg); }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9999;
-      opacity: var(--noise-opacity);
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    }
-
-    main { flex: 1 0 auto; }
-    footer { flex-shrink: 0; }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-      border-bottom: 1px solid currentColor;
-      transition: opacity 0.2s ease;
-    }
-    a:hover { opacity: 0.55; }
-
-    .wrap {
-      width: 100%;
-      max-width: var(--container);
-      margin: 0 auto;
-      padding-left: var(--gutter);
-      padding-right: var(--gutter);
-    }
-
-    .gallery-head {
-      padding-top: clamp(36px, 5vh, 64px);
-      padding-bottom: clamp(28px, 4vh, 48px);
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .back-link {
-      font-size: clamp(15px, 1.25vw, 18px);
-      color: var(--fg-soft);
-      letter-spacing: 0.02em;
-    }
-    .back-link::before {
-      content: '← ';
-      color: var(--fg-faint);
-      display: inline-block;
-      transition: transform 0.2s ease;
-    }
-    .back-link:hover::before { transform: translateX(-2px); }
-
-    .head-meta {
-      display: flex;
-      align-items: baseline;
-      gap: clamp(14px, 2vw, 24px);
-    }
-    .theme-toggle {
-      background: transparent;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 3px 12px;
-      font: inherit;
-      font-size: clamp(13px, 1vw, 15px);
-      color: var(--fg-soft);
-      cursor: pointer;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
-    .theme-toggle:hover { color: var(--fg); border-color: var(--fg-faint); }
-
-    .gallery-title h1 {
-      margin: 0 0 6px;
-      font-size: clamp(36px, 6vw, 72px);
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      line-height: 1;
-    }
-    .gallery-title p {
-      margin: 0;
-      color: var(--fg-soft);
-      font-size: clamp(14px, 1.05vw, 17px);
-      max-width: 48ch;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: clamp(20px, 2.2vw, 32px) clamp(10px, 1vw, 16px);
-      padding-bottom: clamp(48px, 7vh, 88px);
-    }
-
-    .tile {
-      display: block;
-      margin: 0;
-    }
-    .tile-img {
-      position: relative;
-      aspect-ratio: 4 / 5;
-      overflow: hidden;
-      background: var(--line);
-      line-height: 0;
-      transform: translateY(0);
-      transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-                  box-shadow 0.35s ease;
-      will-change: transform;
-    }
-    .tile:hover .tile-img {
-      transform: translateY(-6px);
-      box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.6),
-                  0 6px 12px -8px rgba(0, 0, 0, 0.35);
-    }
-    :root[data-theme="light"] .tile:hover .tile-img {
-      box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.25),
-                  0 6px 12px -8px rgba(0, 0, 0, 0.12);
-    }
-    .tile-img img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .tile figcaption {
-      padding: 12px 2px 0;
-      font-size: clamp(12px, 0.9vw, 14px);
-      color: var(--fg-soft);
-      letter-spacing: 0.01em;
-      line-height: 1.45;
-      min-height: calc(1.45em + 12px);
-    }
-
-    /* footer */
-    footer {
-      padding-top: clamp(20px, 3vh, 32px);
-      padding-bottom: clamp(24px, 3.5vh, 36px);
-      border-top: 1px solid var(--line);
-      margin-top: 0;
-    }
-    footer .wrap {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      text-align: center;
-    }
-    footer p {
-      margin: 0;
-      font-size: clamp(12px, 0.85vw, 14px);
-      color: var(--fg-faint);
-      letter-spacing: 0.03em;
-    }
-    .heart { color: var(--accent); }
-
-    @media (max-width: 600px) {
-      .grid { grid-template-columns: repeat(2, 1fr); gap: 4px; }
-      .gallery-head { align-items: flex-start; flex-direction: column-reverse; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f1f1f">
+<link rel="canonical" href="https://micahgao.com/gallery">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Camera Roll · Micah Gao">
+<meta property="og:description" content="Photos from Micah Gao’s camera roll.">
+<meta property="og:url" content="https://micahgao.com/gallery">
+<meta property="og:image" content="https://micahgao.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Camera Roll · Micah Gao</title>
+<meta name="description" content="Photos from Micah Gao’s camera roll.">
+<link rel="stylesheet" href="/assets/site.css?v=1796087931264">
+<link rel="stylesheet" href="/assets/theater.css">
+<link rel="stylesheet" href="/assets/film-quote.css">
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
+<a class="skip" href="#roll">Skip to photos</a>
+<div class="site" id="portfolio-shell">
 
+  <header class="top">
+    <a class="name" href="/">micahgao.com</a>
+    <button type="button" class="theater-entry" id="theater-entry" aria-label="Open theater" aria-haspopup="dialog" aria-controls="theater" aria-expanded="false">
+      <svg viewBox="0 0 37 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6.75" cy="6.3" r="2.6"/>
+        <circle cx="12.45" cy="5.7" r="3.2"/>
+        <rect x="3.5" y="9" width="12.6" height="8.85" rx="1.65"/>
+        <path d="m16.1 11.65 4.05-2.1a.48.48 0 0 1 .7.43v6.87a.48.48 0 0 1-.7.43l-4.05-2.1"/>
+        <path d="M30.75 16.5v-9.2m-3.6 3.6 3.6-3.6 3.6 3.6"/>
+      </svg>
+    </button>
+    <nav aria-label="Site"><a href="/#work">Work</a><a href="/gallery" aria-current="page">Camera Roll</a></nav>
+  </header>
   <main>
-    <div class="wrap">
-      <header class="gallery-head">
-        <div class="gallery-title">
-          <h1>camera roll</h1>
-          <p>a photo helps us remember to remember</p>
-        </div>
-        <div class="head-meta">
-          <a class="back-link" href="index.html">back</a>
-          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="toggle color theme">☼ light</button>
-        </div>
-      </header>
-
-      <div class="grid">
-        <figure class="tile">
-          <div class="tile-img"><img src="photos/01.jpg" alt="Chicago skyline and river at dusk from the Dearborn Street bridge" fetchpriority="high"></div>
-          <figcaption>@chicago, IL</figcaption>
-        </figure>
-        <figure class="tile">
-          <div class="tile-img"><img src="photos/02.jpg" alt="Selfie in ski gear at the top of a run at Perfect North Slopes"></div>
-          <figcaption>@perfect north slopes, IN</figcaption>
-        </figure>
-        <figure class="tile">
-          <div class="tile-img"><img src="photos/03.jpg" alt="Red-lit billiards room with pool tables and an IU logo on the wall" loading="lazy"></div>
-          <figcaption>@billiards</figcaption>
-        </figure>
-        <figure class="tile">
-          <div class="tile-img"><img src="photos/04.jpg" alt="Stanford Memorial Court arches lit up at night" loading="lazy"></div>
-          <figcaption>@stanford, CA</figcaption>
-        </figure>
-        <figure class="tile">
-          <div class="tile-img"><img src="photos/05.jpg" alt="Lightsaber duels on terraced steps at night during TreeHacks" loading="lazy"></div>
-          <figcaption>@treehacks, CA</figcaption>
-        </figure>
-        <figure class="tile">
-          <div class="tile-img"><img src="photos/06.jpeg" alt="Gym mirror selfie mid-flex" loading="lazy"></div>
-          <figcaption>@gym</figcaption>
-        </figure>
-        <figure class="tile">
-          <div class="tile-img"><img src="photos/07.jpg" alt="Airplane wing over a grid of city lights at dusk" loading="lazy"></div>
-          <figcaption>@sky</figcaption>
-        </figure>
-        <figure class="tile">
-          <div class="tile-img"><img src="photos/08.jpg" alt="Team selfie in front of a packed lecture hall at HackPrinceton" loading="lazy"></div>
-          <figcaption>@princeton, NJ</figcaption>
-        </figure>
-        <figure class="tile">
-          <div class="tile-img"><img src="photos/09.jpeg" alt="Posing with the giant DU letters at Deloitte University" loading="lazy"></div>
-          <figcaption>@deloitte</figcaption>
-        </figure>
-        <figure class="tile">
-          <div class="tile-img"><img src="photos/10.jpeg" alt="PEAK6 trading floor in the Chicago Board of Trade building" loading="lazy"></div>
-          <figcaption>@PEAK6 Chicago Board of Trade</figcaption>
-        </figure>
-      </div>
-    </div>
+  <section class="roll" id="roll" aria-labelledby="roll-h">
+    <h1 class="h cast s" id="roll-h">Camera Roll</h1>
+    <figure class="hang g01 r1"><img src="/photos/01.jpg" alt="Chicago skyline and river at dusk from the Dearborn Street bridge" loading="lazy"><figcaption class="cap">@chicago, IL</figcaption></figure>
+    <figure class="hang g02 r1"><img src="/photos/02.jpg" alt="Selfie in ski gear at the top of a run at Perfect North Slopes" loading="lazy"><figcaption class="cap">@perfect north slopes, IN</figcaption></figure>
+    <figure class="hang g03 r1 tall"><img src="/photos/03.jpg" alt="Red-lit billiards room with pool tables and an IU logo on the wall" loading="lazy"><figcaption class="cap">@billiards</figcaption></figure>
+    <figure class="hang g06 r1 tall"><img src="/photos/06.jpeg" alt="Gym mirror selfie mid-flex" loading="lazy"><figcaption class="cap">@gym</figcaption></figure>
+    <figure class="hang g04 r2"><img src="/photos/04.jpg" alt="Stanford Memorial Court arches lit up at night" loading="lazy"><figcaption class="cap">@stanford, CA</figcaption></figure>
+    <figure class="hang g05 r2"><img src="/photos/05.jpg" alt="Lightsaber duels on terraced steps at night during TreeHacks" loading="lazy"><figcaption class="cap">@treehacks, CA</figcaption></figure>
+    <figure class="hang g07 r3 tall"><img src="/photos/07.jpg" alt="Airplane wing over a grid of city lights at dusk" loading="lazy"><figcaption class="cap">@sky</figcaption></figure>
+    <figure class="hang g09 r3 tall"><img src="/photos/09.jpeg" alt="Posing with the giant DU letters at Deloitte University" loading="lazy"><figcaption class="cap">@deloitte</figcaption></figure>
+    <figure class="hang g08 r2"><img src="/photos/08.jpg" alt="Team selfie in front of a packed lecture hall at HackPrinceton" loading="lazy"><figcaption class="cap">@princeton, NJ</figcaption></figure>
+    <figure class="hang g10 r3"><img src="/photos/10.jpeg" alt="PEAK6 trading floor in the Chicago Board of Trade building" loading="lazy"><figcaption class="cap">@PEAK6 Chicago Board of Trade</figcaption></figure>
+    <p class="cr">© 2026 Micah Gao</p>
+  </section>
   </main>
 
-  <footer>
-    <div class="wrap">
-      <p>made with <span class="heart">♥</span></p>
-      <p>© <span id="year"></span> Micah Gao. All rights reserved.</p>
+  <canvas class="snow" aria-hidden="true"></canvas>
+  <img class="ski shadow" src="/assets/img/skier.png" alt="" width="176" height="123">
+  <img class="ski" src="/assets/img/skier.png" alt="" width="176" height="123">
+</div>
+
+<dialog class="webgl-theater" id="theater" aria-label="Theater">
+  <div class="theater-stage" id="theater-stage">
+    <picture class="theater-opening-plate" aria-hidden="true">
+      <source media="(max-aspect-ratio: 3/5)" srcset="/assets/auditorium/portrait.jpg">
+      <source media="(max-aspect-ratio: 1/1)" srcset="/assets/auditorium/tablet.jpg">
+      <source media="(max-aspect-ratio: 7/5)" srcset="/assets/auditorium/standard.jpg">
+      <source media="(min-aspect-ratio: 9/5)" srcset="/assets/auditorium/wide.jpg">
+      <img src="/assets/auditorium/desktop.jpg" alt="">
+    </picture>
+    <canvas id="theater-canvas" class="theater-canvas" aria-hidden="true"></canvas>
+    <div class="theater-projection" id="theater-projection">
+      <img class="theater-fallback" id="theater-fallback" alt="" hidden>
+      <div class="theater-caption" id="theater-caption" aria-live="polite">
+        <blockquote class="theater-quote" id="theater-quote" hidden></blockquote>
+        <span class="theater-film-title" id="theater-label"></span>
+      </div>
+      <button class="theater-advance" id="theater-advance" type="button" aria-label="Show next film" hidden></button>
     </div>
-  </footer>
-
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-
-    /* theme toggle */
-    (function themeToggle() {
-      const btn = document.getElementById('theme-toggle');
-      const root = document.documentElement;
-      function paint() {
-        btn.textContent = root.dataset.theme === 'dark' ? '☼ light' : '☾ dark';
-        /* accessible name must include the visible text (WCAG 2.5.3) */
-        btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'switch to light theme' : 'switch to dark theme');
-        document.querySelector('meta[name="theme-color"]')
-          .setAttribute('content', root.dataset.theme === 'dark' ? '#0f0f0d' : '#fafafa');
-      }
-      btn.addEventListener('click', () => {
-        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        localStorage.setItem('theme', root.dataset.theme);
-        paint();
-      });
-      paint();
-    })();
-  </script>
+    <p class="theater-loading" id="theater-loading" role="status"></p>
+    <div class="intro" id="theater-intro" aria-hidden="true" hidden></div>
+    <div class="theater-return">
+      <button type="button" class="theater-back" id="theater-back" aria-label="Back to portfolio" autofocus>micahgao.com</button>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="/assets/intro.js?v=1796087931264"></script>
+<script type="module" src="/assets/theater.js?v=1796087931264"></script>
+<script type="module" src="/assets/site.js?v=1796087931264"></script>
 </body>
 </html>

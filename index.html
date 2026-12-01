@@ -1,1184 +1,163 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f0f0d">
-  <title>micah gao</title>
-  <meta name="description" content="micah gao. self-taught developer, informatics + accounting at IU. regeneron grand prize winner, uc berkeley ai hackathon finalist.">
-  <meta property="og:title" content="micah gao">
-  <meta property="og:description" content="Self-taught developer. Business student. Skier, in that order depending on the snow.">
-  <link rel="canonical" href="https://micahgao.com/">
-  <meta property="og:url" content="https://micahgao.com/">
-  <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="micah gao">
-  <meta name="twitter:description" content="Self-taught developer. Business student. Skier, in that order depending on the snow.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='3' y='3' width='58' height='58' fill='%23f5f5f5' stroke='%230a0a0a' stroke-width='4'/><text x='32' y='49' font-family='Courier New, Courier, monospace' font-size='52' font-weight='700' text-anchor='middle' fill='%230a0a0a'>m</text></svg>">
-  <script>
-    /* set theme before first paint to avoid flash */
-    (function () {
-      var t = localStorage.getItem('theme');
-      if (t !== 'light' && t !== 'dark') t = 'dark';
-      document.documentElement.dataset.theme = t;
-      document.querySelector('meta[name="theme-color"]')
-        .setAttribute('content', t === 'dark' ? '#0f0f0d' : '#fafafa');
-    })();
-  </script>
-  <style>
-    :root {
-      /* dark (default) */
-      --bg: #0f0f0d;
-      --fg: #f0eee8;
-      --fg-soft: #a8a49a;
-      --fg-faint: #6b675e;
-      --line: #262420;
-      --accent: #e06055;
-      --prize: #34b47e;
-      --gold: #d9a648;
-      --row-hover: rgba(255, 255, 255, 0.045);
-      --term-screen: #141310;
-      --chrome-a: #35312b;
-      --chrome-b: #2b2823;
-      --chrome-line: #1d1a15;
-      --chrome-title: #b7b1a4;
-      --term-shadow: rgba(0, 0, 0, 0.5);
-      --noise-opacity: 0.07;
-      color-scheme: dark;
-
-      --container: 1080px;
-      --gutter: clamp(24px, 5vw, 64px);
-      --section-y: clamp(48px, 7vh, 80px);
-      --gap-tight: clamp(14px, 1.8vh, 22px);
-      --gap-mid: clamp(20px, 2.6vh, 32px);
-    }
-    :root[data-theme="light"] {
-      --bg: #fafafa;
-      --fg: #0a0a0a;
-      --fg-soft: #555;
-      --fg-faint: #999;
-      --line: #e5e5e5;
-      --accent: #c44545;
-      --prize: #22a06b;
-      --gold: #a97c1f;
-      --row-hover: rgba(0, 0, 0, 0.04);
-      --term-screen: #ffffff;
-      --chrome-a: #ebe8e2;
-      --chrome-b: #dbd7cf;
-      --chrome-line: #c8c4bb;
-      --chrome-title: #625d54;
-      --term-shadow: rgba(0, 0, 0, 0.16);
-      --noise-opacity: 0.05;
-      color-scheme: light;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
-    html, body { overflow-x: hidden; }
-    html {
-      /* Safari 26 samples the ROOT background to paint the strip behind the
-         Dynamic Island / status bar; leave it unset and raw page text gets
-         composited up there instead (body's background is not enough) */
-      background: var(--bg);
-      scroll-behavior: smooth;
-      /* small breathing room above anchor-jump targets */
-      scroll-padding-top: 16px;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--fg);
-      font-family: 'Courier New', Courier, ui-monospace, monospace;
-      font-size: clamp(16px, 1.05vw, 18px);
-      line-height: 1.6;
-      font-weight: 400;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      transition: background 0.3s ease, color 0.3s ease;
-    }
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9999;
-      opacity: var(--noise-opacity);
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    }
-
-    ::selection { background: var(--accent); color: var(--bg); }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-    /* clock — sits in the top-right meta block, scrolls with hero */
-    .clock-pill {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 10px;
-      font-size: clamp(15px, 1.25vw, 18px);
-      color: var(--fg-soft);
-      letter-spacing: 0.02em;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .clock-pill .clock-tz { color: var(--fg-faint); }
-    .clock-pill .colon {
-      padding: 0 1px;
-      animation: colon-blink 1s steps(1, start) infinite;
-    }
-    @keyframes colon-blink { 50% { opacity: 0.3; } }
-
-    main { flex: 1 0 auto; }
-    footer { flex-shrink: 0; }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-      border-bottom: 1px solid currentColor;
-      transition: opacity 0.2s ease;
-    }
-    a:hover { opacity: 0.55; }
-
-    .wrap {
-      width: 100%;
-      max-width: var(--container);
-      margin: 0 auto;
-      padding-left: var(--gutter);
-      padding-right: var(--gutter);
-    }
-
-    /* hero */
-    .hero {
-      position: relative;
-      padding-top: clamp(16px, 2.4vh, 26px);
-      padding-bottom: clamp(48px, 7vh, 80px);
-    }
-    .hero-inner {
-      position: relative;
-      width: 100%;
-      max-width: var(--container);
-      margin: 0 auto;
-      padding-left: var(--gutter);
-      padding-right: var(--gutter);
-    }
-    /* top chrome — logo + meta as a real header band in normal flow; shares
-       the content column width and sets its own gap before the name block */
-    .hero-chrome {
-      width: 100%;
-      max-width: var(--container);
-      margin: 0 auto clamp(44px, 8vh, 76px);
-      padding: 0 var(--gutter);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    /* top-right meta: camera roll + clock + theme */
-    .hero-top-right {
-      display: flex;
-      align-items: baseline;
-      gap: clamp(14px, 2vw, 24px);
-    }
-    .hero-nav {
-      font-size: clamp(15px, 1.25vw, 18px);
-      color: var(--fg-soft);
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-    .hero-nav::after {
-      content: ' →';
-      color: var(--fg-faint);
-      transition: transform 0.2s ease;
-      display: inline-block;
-    }
-    .hero-nav:hover::after { transform: translateX(2px); }
-
-    .theme-toggle {
-      background: transparent;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 3px 12px;
-      font: inherit;
-      font-size: clamp(13px, 1vw, 15px);
-      color: var(--fg-soft);
-      cursor: pointer;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
-    .theme-toggle:hover { color: var(--fg); border-color: var(--fg-faint); }
-
-    /* top-left logo */
-    .hero-logo {
-      color: var(--fg);
-      border: 0;
-      display: inline-flex;
-      line-height: 0;
-      transition: opacity 0.2s ease;
-    }
-    .hero-logo:hover { opacity: 0.6; }
-    .hero-logo svg {
-      display: block;
-      width: clamp(30px, 3.2vw, 40px);
-      height: clamp(30px, 3.2vw, 40px);
-    }
-
-    .name {
-      margin: 0 0 var(--gap-mid);
-      font-size: clamp(28px, 4.6vw, 54px);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      line-height: 1.08;
-      min-height: 1.1em;
-    }
-    .name .caret {
-      display: inline-block;
-      width: 0.05em;
-      height: 0.82em;
-      background: currentColor;
-      margin-left: 0.06em;
-      vertical-align: -0.08em;
-      animation: caret-blink 1s steps(1) infinite;
-    }
-    @keyframes caret-blink {
-      50% { opacity: 0; }
-    }
-
-    .headline {
-      margin: 0;
-      font-size: clamp(16px, 1.5vw, 22px);
-      max-width: 36ch;
-      color: var(--fg-soft);
-      line-height: 1.5;
-    }
-
-    /* hero section index */
-    .hero-index {
-      margin-top: clamp(24px, 3.4vh, 40px);
-      display: flex;
-      flex-wrap: wrap;
-      gap: clamp(14px, 2.4vw, 30px);
-      font-size: clamp(13px, 0.95vw, 15px);
-      letter-spacing: 0.03em;
-    }
-    .hero-index a {
-      border: 0;
-      color: var(--fg-soft);
-      transition: color 0.2s ease;
-    }
-    .hero-index a:hover { color: var(--accent); opacity: 1; }
-
-    /* sections */
-    section {
-      padding-top: var(--section-y);
-      padding-bottom: var(--section-y);
-    }
-    section + section { padding-top: 0; }
-    main > section:last-of-type { padding-bottom: clamp(28px, 4vh, 44px); }
-
-    h2 {
-      margin: 0 0 var(--gap-mid);
-      font-size: clamp(12px, 0.85vw, 14px);
-      font-weight: 500;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--fg-faint);
-    }
-
-    /* about */
-    .about p:not(.meta-row) {
-      margin: 0;
-      font-size: clamp(18px, 1.4vw, 22px);
-      line-height: 1.55;
-      max-width: 56ch;
-      color: var(--fg);
-    }
-    .meta-row {
-      margin: var(--gap-mid) 0 0;
-      display: flex;
-      align-items: baseline;
-      gap: clamp(14px, 2.4vw, 28px);
-      font-size: clamp(15px, 1.05vw, 17px);
-      line-height: 1.5;
-      color: var(--fg-soft);
-      flex-wrap: wrap;
-    }
-    .meta-row + .meta-row { margin-top: clamp(8px, 1.2vh, 14px); }
-    .meta-row .label {
-      width: 100px;
-      font-size: clamp(12px, 0.85vw, 14px);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--fg-faint);
-      flex-shrink: 0;
-    }
-
-    /* experience */
-    .role {
-      position: relative;
-      padding: clamp(20px, 2.4vh, 30px) 0;
-      border-top: 1px solid var(--line);
-    }
-    .role:last-of-type { border-bottom: 1px solid var(--line); }
-    .role-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
-    .role-title {
-      margin: 0;
-      font-size: clamp(19px, 1.6vw, 25px);
-      font-weight: 500;
-      letter-spacing: -0.01em;
-    }
-    .role-dates {
-      font-size: clamp(12px, 0.85vw, 14px);
-      color: var(--fg-faint);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-    }
-    .role-org {
-      margin: 0 0 10px;
-      font-size: clamp(13px, 0.95vw, 15px);
-      color: var(--fg-faint);
-      letter-spacing: 0.03em;
-    }
-    .role p.role-desc {
-      margin: 0;
-      color: var(--fg-soft);
-      font-size: clamp(15px, 1.05vw, 17px);
-      line-height: 1.55;
-      max-width: 66ch;
-    }
-
-    /* projects */
-    .project {
-      position: relative;
-      padding: clamp(18px, 2vh, 26px) 0;
-      border-top: 1px solid var(--line);
-    }
-    .project:last-child { border-bottom: 1px solid var(--line); }
-
-    .project-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-    .project.featured::before {
-      content: '';
-      position: absolute;
-      left: clamp(-16px, -1.2vw, -10px);
-      top: clamp(18px, 2vh, 26px);
-      bottom: clamp(18px, 2vh, 26px);
-      width: 2px;
-      background: var(--prize);
-    }
-    .project.flagship::before {
-      content: '';
-      position: absolute;
-      left: clamp(-16px, -1.2vw, -10px);
-      top: clamp(18px, 2vh, 26px);
-      bottom: clamp(18px, 2vh, 26px);
-      width: 2px;
-      background: var(--gold);
-    }
-    .project-kicker {
-      display: block;
-      font-size: clamp(10px, 0.75vw, 12px);
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-    .project.featured .project-kicker { color: var(--prize); }
-    .project.flagship .project-kicker { color: var(--gold); }
-    .project.featured .project-kicker .prize-amount {
-      color: inherit;
-      font-weight: inherit;
-    }
-
-    /* emoji rain inside prize cards */
-    .project.featured .project-kicker,
-    .project.featured .project-head,
-    .project.featured > p,
-    .project.flagship .project-kicker,
-    .project.flagship .project-head,
-    .project.flagship > p {
-      position: relative;
-      z-index: 1;
-    }
-    .money-rain {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-    .bill {
-      position: absolute;
-      top: -60px;
-      line-height: 1;
-      opacity: 0;
-      will-change: top, transform, opacity;
-      animation: bill-fall linear infinite;
-    }
-    .bill::before { content: '💵'; display: block; }
-    .money-rain.trophies .bill::before { content: '🏆'; }
-    @keyframes bill-fall {
-      0%   { top: -60px;                 transform: rotate(-28deg); opacity: 0; }
-      10%  { opacity: 0.85; }
-      30%  { transform: rotate(22deg); }
-      55%  { transform: rotate(-18deg); }
-      80%  { transform: rotate(14deg); opacity: 0.85; }
-      100% { top: calc(100% + 50px);     transform: rotate(-10deg); opacity: 0; }
-    }
-    .bill-1  { left: 3%;  font-size: 30px; animation-duration: 5.4s; animation-delay: 0s;    }
-    .bill-2  { left: 11%; font-size: 22px; animation-duration: 7.2s; animation-delay: 1.1s;  }
-    .bill-3  { left: 19%; font-size: 34px; animation-duration: 6s;   animation-delay: 2.3s;  }
-    .bill-4  { left: 27%; font-size: 26px; animation-duration: 8s;   animation-delay: 0.5s;  }
-    .bill-5  { left: 36%; font-size: 32px; animation-duration: 5.7s; animation-delay: 3s;    }
-    .bill-6  { left: 44%; font-size: 24px; animation-duration: 7.4s; animation-delay: 1.7s;  }
-    .bill-7  { left: 52%; font-size: 30px; animation-duration: 6.5s; animation-delay: 0.3s;  }
-    .bill-8  { left: 60%; font-size: 22px; animation-duration: 8.6s; animation-delay: 2.6s;  }
-    .bill-9  { left: 68%; font-size: 36px; animation-duration: 5.9s; animation-delay: 1.4s;  }
-    .bill-10 { left: 76%; font-size: 28px; animation-duration: 7s;   animation-delay: 0.8s;  }
-    .bill-11 { left: 84%; font-size: 32px; animation-duration: 6.3s; animation-delay: 3.4s;  }
-    .bill-12 { left: 92%; font-size: 24px; animation-duration: 7.9s; animation-delay: 2.1s;  }
-    .bill-13 { left: 8%;  font-size: 26px; animation-duration: 6.7s; animation-delay: 4.2s;  }
-    .bill-14 { left: 56%; font-size: 34px; animation-duration: 5.5s; animation-delay: 4s;    }
-
-    .project-title {
-      font-size: clamp(20px, 1.7vw, 26px);
-      font-weight: 500;
-      letter-spacing: -0.01em;
-      border: 0;
-    }
-    a.project-title.linked {
-      background-image: linear-gradient(var(--fg), var(--fg));
-      background-size: 0 1.5px;
-      background-position: 0 100%;
-      background-repeat: no-repeat;
-      transition: background-size 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
-      padding-bottom: 2px;
-    }
-    a.project-title.linked:hover {
-      background-size: 100% 1.5px;
-      opacity: 1;
-    }
-    .project-title.linked::after {
-      content: ' ↗';
-      font-size: 0.75em;
-      color: var(--fg-faint);
-      transition: color 0.2s ease;
-    }
-    a.project-title.linked:hover::after { color: var(--fg); }
-    .project .year {
-      font-size: clamp(12px, 0.85vw, 14px);
-      color: var(--fg-faint);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.04em;
-    }
-    .project p {
-      margin: 0 0 6px;
-      color: var(--fg-soft);
-      font-size: clamp(15px, 1.05vw, 17px);
-      line-height: 1.55;
-      max-width: 64ch;
-    }
-    .stack {
-      margin-top: 4px;
-      font-size: clamp(12px, 0.85vw, 14px);
-      color: var(--fg-faint);
-      letter-spacing: 0.03em;
-    }
-
-    /* honors — macOS terminal window */
-    .term {
-      position: relative;
-      border: 1px solid var(--chrome-line);
-      border-radius: 11px;
-      background: var(--term-screen);
-      overflow: hidden;
-      max-width: 860px;
-      box-shadow:
-        0 1px 1px rgba(0, 0, 0, 0.05),
-        0 14px 30px -10px var(--term-shadow),
-        0 42px 64px -34px var(--term-shadow);
-    }
-    .term::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.07);
-      pointer-events: none;
-    }
-    .term-bar {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 14px;
-      background: linear-gradient(var(--chrome-a), var(--chrome-b));
-      border-bottom: 1px solid var(--chrome-line);
-    }
-    .term-dots { display: flex; gap: 8px; position: relative; z-index: 1; }
-    .term-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
-    }
-    .term-dot.red { background: #ff5f57; }
-    .term-dot.yellow { background: #febc2e; }
-    .term-dot.green { background: #28c840; }
-    .term-title {
-      position: absolute;
-      left: 0;
-      right: 0;
-      text-align: center;
-      margin: 0;
-      font-size: clamp(11px, 0.8vw, 13px);
-      color: var(--chrome-title);
-      letter-spacing: 0.02em;
-      pointer-events: none;
-    }
-    .term-body {
-      padding: clamp(16px, 2.2vh, 24px) clamp(15px, 2vw, 24px) clamp(14px, 2vh, 20px);
-      font-size: clamp(13px, 0.98vw, 15px);
-    }
-    .term-cmd {
-      margin: 0 0 16px;
-      color: var(--fg-soft);
-    }
-    .tp-user { color: var(--prize); }
-    .tp-path { color: var(--fg-soft); }
-    .tp-pct { color: var(--fg-faint); }
-    .term-line {
-      padding: 7px 10px;
-      margin: 0 -10px 6px;
-      border-radius: 5px;
-      transition: background 0.2s ease;
-    }
-    .term-line:hover { background: var(--row-hover); }
-    .term-main {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: clamp(14px, 1.05vw, 17px);
-    }
-    .h-tag {
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      font-size: clamp(12px, 0.85vw, 13.5px);
-    }
-    .h-tag.win { color: var(--prize); }
-    .h-tag.finalist { color: var(--gold); }
-    .h-tag.selected { color: var(--accent); }
-    .h-name { color: var(--fg); }
-    .h-leader {
-      flex: 1;
-      min-width: 40px;
-      border-bottom: 1px dotted var(--fg-faint);
-      opacity: 0.45;
-      transform: translateY(-4px);
-    }
-    .h-result {
-      color: var(--fg-soft);
-      font-size: clamp(13px, 0.95vw, 15px);
-    }
-    .term-detail {
-      margin: 3px 0 0;
-      color: var(--fg-faint);
-      font-size: clamp(12.5px, 0.9vw, 14px);
-      line-height: 1.5;
-      max-width: 72ch;
-    }
-    .term-comment {
-      margin: 18px 0 0;
-      color: var(--fg-faint);
-    }
-    .term-prompt { margin: 14px 0 0; color: var(--fg-soft); }
-    .term-caret {
-      display: inline-block;
-      width: 0.5em;
-      height: 1.05em;
-      background: var(--fg-soft);
-      vertical-align: -0.18em;
-      margin-left: 2px;
-      animation: caret-blink 1s steps(1) infinite;
-    }
-    .term-body > .term-line:nth-of-type(1) { transition-delay: 0.10s; }
-    .term-body > .term-line:nth-of-type(2) { transition-delay: 0.22s; }
-    .term-body > .term-line:nth-of-type(3) { transition-delay: 0.34s; }
-    .term-body > .term-line:nth-of-type(4) { transition-delay: 0.46s; }
-    .term-body > .term-line:nth-of-type(5) { transition-delay: 0.58s; }
-
-    /* contact + currently */
-    .contact ul, .currently ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
-    .contact li, .currently li {
-      display: flex;
-      align-items: baseline;
-      gap: clamp(16px, 3vw, 40px);
-      padding: clamp(10px, 1.2vh, 14px) 0;
-      border-top: 1px solid var(--line);
-      font-size: clamp(15px, 1.1vw, 17px);
-    }
-    .contact li:last-child, .currently li:last-child { border-bottom: 1px solid var(--line); }
-    .contact .label, .currently .label {
-      width: 100px;
-      font-size: clamp(12px, 0.85vw, 14px);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--fg-faint);
-      flex-shrink: 0;
-    }
-
-    /* contact icons */
-    .social-meta { align-items: center; }
-    .social-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: clamp(12px, 1.5vw, 18px);
-      margin: 0;
-    }
-    .social-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      color: var(--fg);
-      border: 0;
-      transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1.4);
-    }
-    .social-link svg { width: 20px; height: 20px; display: block; overflow: visible; }
-    /* pointer-only hover: keeps the lift/brand-color state from sticking after a tap on touch devices */
-    @media (hover: hover) {
-      .social-link:hover {
-        transform: translateY(-5px) scale(1.14);
-        opacity: 1;
-      }
-      /* hover: fill each mark with its real brand color */
-      .sl-linkedin:hover { color: #0a66c2; }
-      .sl-instagram:hover .ig-fill { fill: url(#ig-grad); }
-      .sl-letterboxd:hover .lb1 { fill: #ff8000; }
-      .sl-letterboxd:hover .lb2 { fill: #00e054; }
-      .sl-letterboxd:hover .lb3 { fill: #40bcf4; }
-    }
-
-    /* footer */
-    footer {
-      padding-top: clamp(20px, 3vh, 32px);
-      padding-bottom: clamp(24px, 3.5vh, 36px);
-      border-top: 1px solid var(--line);
-      margin-top: 0;
-    }
-    footer .wrap {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      text-align: center;
-    }
-    footer p {
-      margin: 0;
-      font-size: clamp(12px, 0.85vw, 14px);
-      color: var(--fg-faint);
-      letter-spacing: 0.03em;
-    }
-    .heart { color: var(--accent); }
-
-    /* on-scroll reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .projects .project.reveal:nth-of-type(1) { transition-delay: 0.05s; }
-    .projects .project.reveal:nth-of-type(2) { transition-delay: 0.13s; }
-    .projects .project.reveal:nth-of-type(3) { transition-delay: 0.21s; }
-    .projects .project.reveal:nth-of-type(4) { transition-delay: 0.29s; }
-    .projects .project.reveal:nth-of-type(5) { transition-delay: 0.37s; }
-    .experience .role.reveal:nth-of-type(1) { transition-delay: 0.05s; }
-    .experience .role.reveal:nth-of-type(2) { transition-delay: 0.13s; }
-    .experience .role.reveal:nth-of-type(3) { transition-delay: 0.21s; }
-
-    /* mobile */
-    @media (max-width: 600px) {
-      .contact li, .currently li {
-        flex-direction: column;
-        gap: 4px;
-      }
-      .contact .label, .currently .label { width: auto; }
-      .meta-row { flex-direction: column; gap: 4px; }
-      .meta-row .label { width: auto; }
-      .social-meta { align-items: flex-start; }
-      .social-meta .social-row { margin-top: 4px; }
-      .project-head, .role-head { gap: 8px; }
-      .h-leader { display: none; }
-      .term-dims { display: none; }
-    }
-    @media (max-width: 560px) {
-      .clock-pill { display: none; }
-    }
-
-    /* narrow phones: reserve two lines for the intro so it doesn't jump in
-       height as it cycles between the wrapping English and one-line Chinese */
-    @media (max-width: 420px) {
-      .name { min-height: 2.3em; }
-    }
-
-    /* wide displays */
-    @media (min-width: 1600px) {
-      :root { --container: 1200px; }
-    }
-
-    /* reduced motion */
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .clock-pill .colon,
-      .name .caret,
-      .term-caret,
-      .bill { animation: none; }
-      .bill { display: none; }
-      .reveal { opacity: 1; transform: none; transition: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f1f1f">
+<link rel="canonical" href="https://micahgao.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Micah Gao">
+<meta property="og:description" content="Micah Gao is a builder and student from Indiana, studying computer science at IU. Projects, experience and a camera roll.">
+<meta property="og:url" content="https://micahgao.com/">
+<meta property="og:image" content="https://micahgao.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Micah Gao</title>
+<meta name="description" content="Micah Gao is a builder and student from Indiana, studying computer science at IU. Projects, experience and a camera roll.">
+<link rel="stylesheet" href="/assets/site.css?v=1796087931264">
+<link rel="stylesheet" href="/assets/theater.css">
+<link rel="stylesheet" href="/assets/film-quote.css">
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
+<a class="skip" href="#work">Skip to work</a>
+<div class="site" id="portfolio-shell">
 
+  <header class="top">
+    <a class="name" href="/">micahgao.com</a>
+    <button type="button" class="theater-entry" id="theater-entry" aria-label="Open theater" aria-haspopup="dialog" aria-controls="theater" aria-expanded="false">
+      <svg viewBox="0 0 37 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6.75" cy="6.3" r="2.6"/>
+        <circle cx="12.45" cy="5.7" r="3.2"/>
+        <rect x="3.5" y="9" width="12.6" height="8.85" rx="1.65"/>
+        <path d="m16.1 11.65 4.05-2.1a.48.48 0 0 1 .7.43v6.87a.48.48 0 0 1-.7.43l-4.05-2.1"/>
+        <path d="M30.75 16.5v-9.2m-3.6 3.6 3.6-3.6 3.6 3.6"/>
+      </svg>
+    </button>
+    <nav aria-label="Site"><a href="/#work">Work</a><a href="/gallery">Camera Roll</a></nav>
+  </header>
   <main>
-    <section class="hero" id="top">
-      <div class="hero-chrome">
-      <a class="hero-logo" href="#top" aria-label="home">
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <rect x="3" y="3" width="58" height="58" fill="none" stroke="currentColor" stroke-width="4"/>
-          <text x="32" y="49" font-family="'Courier New', Courier, monospace" font-size="52" font-weight="700" text-anchor="middle" fill="currentColor">m</text>
-        </svg>
-      </a>
-      <div class="hero-top-right">
-        <a class="hero-nav" href="gallery.html">camera roll</a>
-        <div class="clock-pill" aria-label="Indianapolis local time">
-          <span class="clock-region">IN</span>
-          <span class="clock-time">
-            <span id="ck-h">--</span><span class="colon">:</span><span id="ck-m">--</span><span class="colon">:</span><span id="ck-s">--</span>
-          </span>
-          <span class="clock-tz" id="ck-tz">EDT</span>
-        </div>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="toggle color theme">☼ light</button>
-        </div>
+  <section class="hero" data-fit="62.5" data-wall="line"
+    data-run="M57 0 C57 5 61 7.5 61 13 C61 20 51 20 51 27.5 C51 35 60.5 35 60.5 42.5 C60.5 48 52 49.5 51 56.2"
+    data-run-n="M33.5 0 C33.5 12 20 20 20 36 C20 52 44 61.2 58 70.3 C70 77.9 88 83.5 89 104 C89.4 114 92.2 119 92.2 128 C92.2 137 87 143 87 152 C87 161 92.2 167 92.2 176 C92.2 185 87 191 87 200 C87 209 92 215 92 224 C92 234 88.4 246 88 258">
+    <div class="wall"></div>
+    <img class="pt" src="/assets/img/headshot-crop.jpg" width="480" height="600" alt="Micah Gao">
+    <div class="copy">
+      <h1 class="nm cast">Micah<br>Gao</h1>
+      <p class="lede"><span class="hi">Hi there!</span> I’m Micah, a builder and student from Indiana.</p>
+      <p class="body">I study computer science at IU, with minors in accounting and business. I grew up in Fishers and got into coding by trying to recreate YouTube in HTML and CSS over winter break.</p>
+      <p class="body">Lately I’ve been most curious about agent interfaces, fintech, and the data bottleneck.</p>
+      <p class="body">Outside of building: skiing, billiards, karaoke, DJing, acoustic guitar, techno music, movies, Valorant and Overwatch.</p>
+      <p class="body">Add me <b>@micah#456</b> on Valorant and <b>@Live#11314</b> on Overwatch!</p>
+      <ul class="socials" aria-label="Contact and social links">
+        <li class="mail"><a href="mailto:mfgao@iu.edu">mfgao@iu.edu</a></li>
+        <li><a href="https://github.com/micah872" class="gh" aria-label="micah872 on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.07c-3.09.67-3.74-1.31-3.74-1.31-.5-1.29-1.24-1.64-1.24-1.64-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.14 1.71 1.14.99 1.7 2.6 1.21 3.24.92.1-.72.39-1.21.71-1.49-2.47-.28-5.07-1.23-5.07-5.49 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.63 10.63 0 0 1 5.55 0c2.12-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.27-2.6 5.2-5.08 5.48.4.35.75 1.02.75 2.05v3.08c0 .3.2.64.77.53A11.1 11.1 0 0 0 12 .9Z"/></svg></a></li>
+        <li><a href="https://www.linkedin.com/in/micahgao/" class="in" aria-label="micahgao on LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.8 3H4.2C3.54 3 3 3.54 3 4.2v15.6c0 .66.54 1.2 1.2 1.2h15.6c.66 0 1.2-.54 1.2-1.2V4.2c0-.66-.54-1.2-1.2-1.2ZM8.4 18H5.7V9.3h2.7V18ZM7.05 8.13a1.57 1.57 0 1 1 0-3.14 1.57 1.57 0 0 1 0 3.14ZM18.3 18h-2.7v-4.24c0-1.01-.02-2.31-1.41-2.31-1.42 0-1.64 1.1-1.64 2.24V18h-2.7V9.3h2.59v1.19h.04a2.84 2.84 0 0 1 2.55-1.4c2.73 0 3.23 1.8 3.23 4.14L18.3 18Z"/></svg></a></li>
+        <li><a href="https://www.instagram.com/micah_gao/" class="ig" aria-label="micah_gao on Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a></li>
+        <li><a href="https://x.com/MicahGao" class="x" aria-label="MicahGao on X"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4h4.4L20 20h-4.3L4 4Zm.2 16 6.6-7.5m2.5-3L19.1 4"/></svg></a></li>
+        <li><a href="https://letterboxd.com/M1cahhhhh/" class="lb" aria-label="M1cahhhhh on Letterboxd"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.3" cy="12" r="5"/><circle cx="12" cy="12" r="5"/><circle cx="18.7" cy="12" r="5"/></svg></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-label="Work"
+    data-run="M57 7.4 C57 10 55 10.5 55 13 C55 16 57 16.5 57 19.5 C57 22.5 55 23 55 26 C55 29.5 56.5 31 56 34 C55.5 40 41 40 30 44.4 | M27.5 51 C33 52.6 43.6 51.5 44.5 57 C45 60 43 61 43 64 C43 67 45.4 68 45.4 71 C45.4 74 43.4 75 43.6 78 C43.8 82 45.5 85.5 50 87.8 C56 90.8 63 89.5 70 92 | M70 98.6 C66 100.4 57.5 99.4 57 105.5 C56.8 108.5 55 109.5 55 112.5 C55 115.5 57 116.5 57 119.5 C57 122.5 55.6 123.5 56.6 126 C58.4 130.6 78 129.4 88 132.4"
+    data-run-n="M90 14.2 C90 23 92.2 27 92.2 36 C92.2 45 87 51 87 60 C87 69 92.2 75 92.2 84 C92.2 93 87.4 98 87.4 106 C87.4 113 91 114 90.5 120 C90 128.5 82 133.7 60 135.7 C40 137.7 22 138.7 14 145.7 | M11 154.7 C10.6 163 8 167 8 176 C8 185 13.6 191 13.6 200 C13.6 209 8 215 8 224 C8 233 13.4 238 13.4 246 C13.4 254 9.4 258 9.6 266 C9.8 280 20 287.7 40 289.7 C60 291.7 78 292.7 86 299.2 | M88 308.7 C88 317 92.2 321 92.2 330 C92.2 339 87 345 87 354 C87 363 92.2 369 92.2 378 C92.2 387 87 393 87 402 C87 411 91.4 414 91 422 C90.7 429 89.4 435 89 441">
+    <div class="fl f1"></div><div class="fl f2"></div><div class="fl f3"></div>
+    <article class="p1">
+      <div class="op"><i class="jt"></i><i class="jb"></i><i class="jl"></i><i class="jr"></i><div class="bk"><img src="/assets/img/burrow-plume.png" width="800" height="404" alt="The Burrow scene: a pixel-art meadow under a clock, with a signpost asking “What is a moat?” and a rabbit in the corner." loading="lazy"></div></div>
+      <div class="tx">
+        <h2 class="h cast s">Burrow</h2>
+        <p class="body">A tutor that lives in your browser and gives you a hint, not the answer, when you get stuck. I built the front end, and the pipeline that turns a photo or a sketch into an animated character.</p>
+        <p class="cap">Education Track Grand Prize, HackMIT. 300+ teams.</p>
+        <a class="lnk" href="/work/burrow" aria-label="Burrow case study">Case study<span aria-hidden="true"> →</span></a>
       </div>
-      <div class="hero-inner">
-        <h1 class="name" aria-label="Hello World! I'm Micah."><span id="name-text"></span><span class="caret" aria-hidden="true"></span></h1>
-        <p class="headline">Self-taught developer. Business student. Skier, in that order depending on the snow.</p>
-        <nav class="hero-index" aria-label="sections">
-          <a href="#about">about</a>
-          <a href="#experience">experience</a>
-          <a href="#projects">projects</a>
-          <a href="#honors">honors</a>
-        </nav>
+    </article>
+    <article class="p2">
+      <div class="op"><i class="jt"></i><i class="jb"></i><i class="jl"></i><i class="jr"></i><div class="bk"><img src="/assets/img/onkos.jpg" width="960" height="600" alt="Onkos trial screen showing the trial list and a map of recruiting sites." loading="lazy"></div></div>
+      <div class="tx">
+        <h2 class="h cast s">Onkos</h2>
+        <p class="body">Matches cancer patients to active oncology trials and shows its reasoning, criterion by criterion. I built the eligibility scoring and set up the self-hosted models behind it.</p>
+        <p class="cap">Regeneron Grand Prize, HackPrinceton. 200+ teams.</p>
+        <a class="lnk" href="/work/onkos" aria-label="Onkos case study">Case study<span aria-hidden="true"> →</span></a>
       </div>
-    </section>
-
-    <section class="about reveal" id="about">
-      <div class="wrap">
-        <h2>about</h2>
-        <p>I'm a Chinese-American from Fishers, IN.
-          I got into coding freshman-year winter break trying to clone YouTube in HTML and CSS.
-          I'm most curious about fintech, VLMs, and applied ML.
-          Outside of building stuff: lifting, skiing, pickleball, and a lot of movies.</p>
-        <p class="meta-row">
-          <span class="label">education</span>
-          <span>Indiana University Bloomington · B.S. Informatics + Accounting &amp; Business Minor</span>
-        </p>
-        <p class="meta-row">
-          <span class="label">languages</span>
-          <span>Python · JavaScript/TypeScript · HTML/CSS · Java</span>
-        </p>
-        <div class="meta-row social-meta" id="contact">
-          <div class="social-row">
-            <a class="social-link sl-email" href="mailto:mfgao@iu.edu" aria-label="Email mfgao@iu.edu" title="mfgao@iu.edu">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-            </a>
-            <a class="social-link sl-linkedin" href="https://www.linkedin.com/in/micahgao/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
-            </a>
-            <a class="social-link sl-github" href="https://github.com/micah872" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-            </a>
-            <a class="social-link sl-instagram" href="https://www.instagram.com/micah_gao/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><radialGradient id="ig-grad" cx="30%" cy="107%" r="135%"><stop offset="0" stop-color="#fdf497"/><stop offset=".08" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285aeb"/></radialGradient></defs><path class="ig-fill" fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-            </a>
-            <a class="social-link sl-letterboxd" href="https://letterboxd.com/M1cahhhhh/" target="_blank" rel="noopener" aria-label="Letterboxd" title="Letterboxd">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><circle class="lb1" cx="5.6" cy="12" r="3.3"/><circle class="lb2" cx="12" cy="12" r="3.3"/><circle class="lb3" cx="18.4" cy="12" r="3.3"/></svg>
-            </a>
-            <a class="social-link sl-x" href="https://x.com/MicahGao" target="_blank" rel="noopener" aria-label="X" title="X">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            </a>
-          </div>
-        </div>
+    </article>
+    <article class="p3">
+      <div class="op"><i class="jt"></i><i class="jb"></i><i class="jl"></i><i class="jr"></i><div class="bk"><img src="/assets/img/studforge.jpg" width="1120" height="700" alt="The StudForge viewer showing a generated 3D maze." loading="lazy"></div></div>
+      <div class="tx">
+        <h2 class="h cast s">StudForge</h2>
+        <p class="body">Turns a text prompt into a 3D world for a swarm of robots. I built the real-time viewer for the worlds and the robots inside them.</p>
+        <p class="cap">Grand Prize Finalist, UC Berkeley AI Hackathon. Top 10 of 460+ teams, 2nd in the Engineering Track.</p>
+        <a class="lnk" href="/work/studforge" aria-label="StudForge case study">Case study<span aria-hidden="true"> →</span></a>
       </div>
-    </section>
+    </article>
+  </section>
 
-    <section class="experience" id="experience">
-      <div class="wrap">
-        <h2 class="reveal">experience</h2>
-
-        <article class="role reveal">
-          <div class="role-head">
-            <h3 class="role-title">accounting &amp; technology intern</h3>
-            <span class="role-dates">may 2026 – aug 2026</span>
-          </div>
-          <p class="role-org">h.t. hackney · $4B+ wholesale distributor · indianapolis, IN</p>
-          <p class="role-desc">a fair mix of crunching numbers on excel and building internal tools</p>
-        </article>
-
-        <article class="role reveal">
-          <div class="role-head">
-            <h3 class="role-title">m&amp;a machine learning intern</h3>
-            <span class="role-dates">april 2026 – present</span>
-          </div>
-          <p class="role-org">university of indianapolis · indianapolis, IN</p>
-          <p class="role-desc">conducting research on machine learning applications in mergers and acquisitions</p>
-        </article>
-
-        <article class="role reveal">
-          <div class="role-head">
-            <h3 class="role-title">director of technology</h3>
-            <span class="role-dates">june 2026 – present</span>
-          </div>
-          <p class="role-org">aperture partners · 501(c)(3) B2B consulting · bloomington, IN</p>
-          <p class="role-desc">student-led 501(c)(3) at Indiana University delivering real client engagements across finance, strategy, technology, and marketing.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="projects" id="projects">
-      <div class="wrap">
-        <h2 class="reveal">projects</h2>
-
-        <article class="project reveal featured">
-          <div class="money-rain" aria-hidden="true">
-            <span class="bill bill-1"></span>
-            <span class="bill bill-2"></span>
-            <span class="bill bill-3"></span>
-            <span class="bill bill-4"></span>
-            <span class="bill bill-5"></span>
-            <span class="bill bill-6"></span>
-            <span class="bill bill-7"></span>
-            <span class="bill bill-8"></span>
-            <span class="bill bill-9"></span>
-            <span class="bill bill-10"></span>
-            <span class="bill bill-11"></span>
-            <span class="bill bill-12"></span>
-            <span class="bill bill-13"></span>
-            <span class="bill bill-14"></span>
-          </div>
-          <span class="project-kicker">winner · <span class="prize-amount">$2,000</span> · education track grand prize · hackmit</span>
-          <div class="project-head">
-            <a class="project-title linked" href="https://github.com/jerryjlwang/Human-eval" target="_blank" rel="noopener">burrow</a>
-            <span class="year">2026</span>
-          </div>
-          <p>proactive learning chrome extension + raspberry pi tablet</p>
-          <p class="stack">typescript · react · python · deepgram</p>
-        </article>
-
-        <article class="project reveal flagship">
-          <div class="money-rain trophies" aria-hidden="true">
-            <span class="bill bill-1"></span>
-            <span class="bill bill-2"></span>
-            <span class="bill bill-3"></span>
-            <span class="bill bill-4"></span>
-            <span class="bill bill-5"></span>
-            <span class="bill bill-6"></span>
-            <span class="bill bill-7"></span>
-            <span class="bill bill-8"></span>
-            <span class="bill bill-9"></span>
-            <span class="bill bill-10"></span>
-            <span class="bill bill-11"></span>
-            <span class="bill bill-12"></span>
-            <span class="bill bill-13"></span>
-            <span class="bill bill-14"></span>
-          </div>
-          <span class="project-kicker">finalist · top 10 of 460+ teams · uc berkeley ai hackathon</span>
-          <div class="project-head">
-            <a class="project-title linked" href="https://devpost.com/software/studforge" target="_blank" rel="noopener">studforge</a>
-            <span class="year">2026</span>
-          </div>
-          <p>swarm robotics world compiler</p>
-          <p class="stack">python · react three fiber · qwen2.5 · redis</p>
-        </article>
-
-        <article class="project reveal featured">
-          <div class="money-rain" aria-hidden="true">
-            <span class="bill bill-1"></span>
-            <span class="bill bill-2"></span>
-            <span class="bill bill-3"></span>
-            <span class="bill bill-4"></span>
-            <span class="bill bill-5"></span>
-            <span class="bill bill-6"></span>
-            <span class="bill bill-7"></span>
-            <span class="bill bill-8"></span>
-            <span class="bill bill-9"></span>
-            <span class="bill bill-10"></span>
-            <span class="bill bill-11"></span>
-            <span class="bill bill-12"></span>
-            <span class="bill bill-13"></span>
-            <span class="bill bill-14"></span>
-          </div>
-          <span class="project-kicker">winner · <span class="prize-amount">$1,000</span> · regeneron grand prize · hackprinceton</span>
-          <div class="project-head">
-            <a class="project-title linked" href="https://devpost.com/software/onkos-dt4rg2" target="_blank" rel="noopener">onkos</a>
-            <span class="year">2026</span>
-          </div>
-          <p>agentic oncologist</p>
-          <p class="stack">next.js · fastapi · langgraph · vllm</p>
-        </article>
-
-        <article class="project reveal">
-          <div class="project-head">
-            <a class="project-title linked" href="https://skipilot.org" target="_blank" rel="noopener">skipilot</a>
-            <span class="year">2026</span>
-          </div>
-          <p>brand-agnostic ski recommendations</p>
-          <p class="stack">next.js · supabase · sonnet 4.6</p>
-        </article>
-
-        <article class="project reveal">
-          <div class="project-head">
-            <a class="project-title linked" href="https://devpost.com/software/redhue" target="_blank" rel="noopener">redhue</a>
-            <span class="year">2026</span>
-          </div>
-          <p>real-time wildfire dashboard for incident commanders</p>
-          <p class="stack">next.js · sonnet 4.6 · deepgram · supabase</p>
-        </article>
-
-        <article class="project reveal">
-          <div class="project-head">
-            <span class="project-title">doji</span>
-            <span class="year">2025</span>
-          </div>
-          <p>financial advisor wired into your brokerage accounts through plaid</p>
-          <p class="stack">react native · express · postgres · plaid</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="honors" id="honors">
-      <div class="wrap">
-        <h2 class="reveal">honors &amp; external programs</h2>
-        <div class="term reveal">
-          <div class="term-bar" aria-hidden="true">
-            <span class="term-dots">
-              <span class="term-dot red"></span><span class="term-dot yellow"></span><span class="term-dot green"></span>
-            </span>
-            <span class="term-title">honors.log — zsh<span class="term-dims"> — 96×24</span></span>
-          </div>
-          <div class="term-body">
-            <p class="term-cmd"><span class="tp-user">micah@macbook</span> <span class="tp-path">~/honors</span> <span class="tp-pct">%</span> cat honors.log</p>
-
-            <div class="term-line reveal">
-              <div class="term-main">
-                <span class="h-tag win">[WINNER]</span>
-                <span class="h-name">hackmit</span>
-                <span class="h-leader" aria-hidden="true"></span>
-                <span class="h-result">$2,000 education track grand prize</span>
-              </div>
-              <p class="term-detail">sep 2026 · cambridge, MA · out of 300+ teams and 1,000+ hackers · pitched Burrow to a judging panel from OpenAI, Y Combinator, xAI, and Cognition</p>
-            </div>
-
-            <div class="term-line reveal">
-              <div class="term-main">
-                <span class="h-tag finalist">[FINALIST]</span>
-                <span class="h-name">uc berkeley ai hackathon</span>
-                <span class="h-leader" aria-hidden="true"></span>
-                <span class="h-result">2nd, engineering track</span>
-              </div>
-              <p class="term-detail">jun 2026 · berkeley, CA · top 10 of 460+ teams · pitched StudForge on the main stage to VC judges at the world's largest AI hackathon, 1,600+ hackers</p>
-            </div>
-
-            <div class="term-line reveal">
-              <div class="term-main">
-                <span class="h-tag win">[WINNER]</span>
-                <span class="h-name">hackprinceton</span>
-                <span class="h-leader" aria-hidden="true"></span>
-                <span class="h-result">$1,000 regeneron grand prize</span>
-              </div>
-              <p class="term-detail">apr 2026 · princeton, NJ · best use of AI in clinical trials, out of 600+ hackers</p>
-            </div>
-
-            <div class="term-line reveal">
-              <div class="term-main">
-                <span class="h-tag finalist">[RUNNER-UP]</span>
-                <span class="h-name">stanford treehacks</span>
-                <span class="h-leader" aria-hidden="true"></span>
-                <span class="h-result">anthropic track runner-up</span>
-              </div>
-              <p class="term-detail">feb 2026 · palo alto, CA · 3% acceptance from 15,000+ applicants · demoed Redhue to Anthropic and a CAL FIRE chief, 1 of 20 projects picked from 400+</p>
-            </div>
-
-            <div class="term-line reveal">
-              <div class="term-main">
-                <span class="h-tag selected">[SELECTED]</span>
-                <span class="h-name">deloitte compass conference</span>
-                <span class="h-leader" aria-hidden="true"></span>
-                <span class="h-result">1 of 300 / 7,000+ applicants</span>
-              </div>
-              <p class="term-detail">aug 2026 · westlake, TX · 4% acceptance · fully funded · built a client expansion strategy on Deloitte's GenAI platform and presented to partners</p>
-            </div>
-
-            <div class="term-line reveal">
-              <div class="term-main">
-                <span class="h-tag selected">[SELECTED]</span>
-                <span class="h-name">peak6 young professionals day</span>
-                <span class="h-leader" aria-hidden="true"></span>
-                <span class="h-result">chicago board of trade</span>
-              </div>
-              <p class="term-detail">summer 2026 · chicago, IL · live markets exposure, mock interviews, and trading exercises with the PEAK6 team</p>
-            </div>
-
-            <p class="term-comment"># also: expedition EY technology track · goldman sachs possibilities series</p>
-            <p class="term-prompt"><span class="tp-user">micah@macbook</span> <span class="tp-path">~/honors</span> <span class="tp-pct">%</span> <span class="term-caret" aria-hidden="true"></span></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="currently reveal" id="currently">
-      <div class="wrap">
-        <h2>currently:</h2>
-        <!-- update these when they rot -->
-        <ul>
-          <li><span class="label">watching</span><span>Suits</span></li>
-          <li><span class="label">building</span><span>ERP system grading stuff</span></li>
-          <li><span class="label">reading</span><span>Naked Economics by Charles Wheelan</span></li>
-        </ul>
-      </div>
-    </section>
+  <section class="exp" aria-labelledby="exp-h"
+    data-run="M92 4 C92 10 62 12.5 36 19.2 C24 22.3 7 21.5 7 30.5 C7 39 22 37.5 36 41 C48 44 56 46 66 48.5 C78 51.5 93.5 50.5 93.5 58 C93.5 65.5 78 63.4 66 64.6 C54 65.8 46 66.6 36 67.4 C24 68.4 6.5 67.5 6.5 76 C6.5 84.5 20 83.6 34 85.4 C48 87.2 60 87.9 72 89.4 C79.5 90.4 84.5 91.6 87.5 95.4"
+    data-run-n="M88 12 C88 21 92 25 92 34 C92 43 86.8 47 86.8 56 C86.8 65 92 69 92 78 C92 87 88.6 91 88 99 C87.6 108 86 111.3 80 112 C60 114.1 40 116.2 20 118.8 C14 119.5 12.4 123 12 130 C11.6 138 8 143 8 152 C8 161 13.6 165 13.6 174 C13.6 183 8 187 8 196 C8 205 11.6 210 12 218 C12.3 226 14 229.3 20 230 C40 232.1 60 234.2 80 236.8 C86 237.5 87.6 241 88 248 C88.4 257 92 261 92 270 C92 279 86.8 283 86.8 292 C86.8 301 91 307 90.4 316 C90 325 88.4 336 87.5 343">
+    <div class="fl f0 plain"></div><div class="fl r1 plain"></div><div class="fl r3 plain"></div>
+    <h2 class="h cast s" id="exp-h">Experience</h2>
+    <article class="job j1">
+      <h3 class="org">Aperture Partners</h3>
+      <p class="cap">Director of Technology · Jun 2026 to now</p>
+      <p class="body">I lead 15 engineers and direct the technology work on client engagements for startups and large public companies. I also rebuilt our Wix site in Next.js on Cloudflare Workers. It drew more than 3,000 views in its first 30 days.</p>
+      <a class="lnk" href="https://aperturepartners.org/">See the Aperture site<span aria-hidden="true"> →</span></a>
+    </article>
+    <article class="job j2">
+      <h3 class="org">H.T. Hackney</h3>
+      <p class="cap">Software Engineering &amp; Corporate Accounting Intern · May to Aug 2026</p>
+      <p class="body">I built the distributor’s first self-hosted catalog, pulling live item and pricing data from Microsoft Dynamics behind company single sign-on. It rolled out to 30 employees. I also built the tariff refund model senior executives used in negotiations, and fixed a formula error that was causing $30,000 a year in overpayments.</p>
+    </article>
+    <article class="job j3">
+      <h3 class="org">University of Indianapolis</h3>
+      <p class="cap">Machine Learning Research Assistant, MBA AI Lab · Apr to Aug 2026</p>
+      <p class="body">I built 15 financial ratios from SEC filings for a 60-company M&amp;A study under Dr. Craig Seidelson. When I controlled for revenue, the apparent effect of our top predictor disappeared. It had mostly been picking up firm size.</p>
+    </article>
+  </section>
   </main>
 
-  <footer class="reveal">
-    <div class="wrap">
-      <p>made with <span class="heart">♥</span></p>
-      <p>© <span id="year"></span> Micah Gao. All rights reserved.</p>
-    </div>
+  <footer class="foot">
+    <div class="fl plain"></div>
+    <p class="cr">© 2026 Micah Gao</p>
+    <button type="button" class="totop lnk">Back to top</button>
   </footer>
+  <svg class="lift" aria-hidden="true"></svg>
 
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
+  <canvas class="snow" aria-hidden="true"></canvas>
+  <img class="ski shadow" src="/assets/img/skier.png" alt="" width="176" height="123">
+  <img class="ski" src="/assets/img/skier.png" alt="" width="176" height="123">
+</div>
+<svg class="hues" aria-hidden="true" focusable="false"><defs><linearGradient id="ig-hue" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".3" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs></svg>
 
-    /* theme toggle */
-    (function themeToggle() {
-      const btn = document.getElementById('theme-toggle');
-      const root = document.documentElement;
-      function paint() {
-        btn.textContent = root.dataset.theme === 'dark' ? '☼ light' : '☾ dark';
-        /* accessible name must include the visible text (WCAG 2.5.3) */
-        btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'switch to light theme' : 'switch to dark theme');
-        document.querySelector('meta[name="theme-color"]')
-          .setAttribute('content', root.dataset.theme === 'dark' ? '#0f0f0d' : '#fafafa');
-      }
-      btn.addEventListener('click', () => {
-        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        localStorage.setItem('theme', root.dataset.theme);
-        paint();
-      });
-      paint();
-    })();
-
-    (function typeIntro() {
-      const el = document.getElementById('name-text');
-      const phrases = ["Hello World! I'm Micah.", '你好，世界！我是高博文。'];
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduced) { el.textContent = phrases[0]; return; }
-
-      let idx = 0, char = 0, deleting = false;
-      function tick() {
-        const word = phrases[idx];
-        if (!deleting) {
-          char++;
-          el.textContent = word.slice(0, char);
-          if (char === word.length) {
-            deleting = true;
-            return setTimeout(tick, 2400);
-          }
-          setTimeout(tick, 105);
-        } else {
-          char--;
-          el.textContent = word.slice(0, char);
-          if (char === 0) {
-            deleting = false;
-            idx = (idx + 1) % phrases.length;
-            return setTimeout(tick, 650);
-          }
-          setTimeout(tick, 45);
-        }
-      }
-      tick();
-    })();
-
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-
-    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-    /* Indianapolis clock — updates every second */
-    (function clock() {
-      const fmt = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Indiana/Indianapolis',
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-        timeZoneName: 'short'
-      });
-      const hEl = document.getElementById('ck-h');
-      const mEl = document.getElementById('ck-m');
-      const sEl = document.getElementById('ck-s');
-      const tzEl = document.getElementById('ck-tz');
-      function get(parts, t) {
-        const p = parts.find((x) => x.type === t);
-        return p ? p.value : '--';
-      }
-      function tick() {
-        const parts = fmt.formatToParts(new Date());
-        let hr = get(parts, 'hour');
-        if (hr === '24') hr = '00';
-        hEl.textContent = hr;
-        mEl.textContent = get(parts, 'minute');
-        sEl.textContent = get(parts, 'second');
-        tzEl.textContent = get(parts, 'timeZoneName');
-      }
-      tick();
-      setInterval(tick, 1000);
-    })();
-  </script>
+<dialog class="webgl-theater" id="theater" aria-label="Theater">
+  <div class="theater-stage" id="theater-stage">
+    <picture class="theater-opening-plate" aria-hidden="true">
+      <source media="(max-aspect-ratio: 3/5)" srcset="/assets/auditorium/portrait.jpg">
+      <source media="(max-aspect-ratio: 1/1)" srcset="/assets/auditorium/tablet.jpg">
+      <source media="(max-aspect-ratio: 7/5)" srcset="/assets/auditorium/standard.jpg">
+      <source media="(min-aspect-ratio: 9/5)" srcset="/assets/auditorium/wide.jpg">
+      <img src="/assets/auditorium/desktop.jpg" alt="">
+    </picture>
+    <canvas id="theater-canvas" class="theater-canvas" aria-hidden="true"></canvas>
+    <div class="theater-projection" id="theater-projection">
+      <img class="theater-fallback" id="theater-fallback" alt="" hidden>
+      <div class="theater-caption" id="theater-caption" aria-live="polite">
+        <blockquote class="theater-quote" id="theater-quote" hidden></blockquote>
+        <span class="theater-film-title" id="theater-label"></span>
+      </div>
+      <button class="theater-advance" id="theater-advance" type="button" aria-label="Show next film" hidden></button>
+    </div>
+    <p class="theater-loading" id="theater-loading" role="status"></p>
+    <div class="intro" id="theater-intro" aria-hidden="true" hidden></div>
+    <div class="theater-return">
+      <button type="button" class="theater-back" id="theater-back" aria-label="Back to portfolio" autofocus>micahgao.com</button>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="/assets/intro.js?v=1796087931264"></script>
+<script type="module" src="/assets/theater.js?v=1796087931264"></script>
+<script type="module" src="/assets/site.js?v=1796087931264"></script>
 </body>
 </html>

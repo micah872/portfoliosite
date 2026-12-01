@@ -1,0 +1,400 @@
+/* Fall line. Every length inside .site is in cqw (1% of the page's width), so the whole building
+   scales as one drawing. Two drawings exist: wide (1200px and up) and narrow. The alternative was
+   rem-based fluid type, which cannot keep a slanted wall edge and the text on it in register. */
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+/* The italic is its own drawing, not the upright slanted: without this face the browser fakes one. */
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlow-condensed.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+:root {
+  --void: #050505; --lit: #1f1f1f; --shaded: #151515; --panel: #191919; --lip: #303030; --edge: #3a3a3a;
+  --ink: #ecebe8; --soft: #cfceca; --body: #b4b3af; --muted: #8d8c88;
+  --serif: "Newsreader", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--void); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--sans); overflow-x: hidden; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img { display: block; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 10; padding: .6rem .9rem; background: var(--ink); color: #0e0e0e; font: 600 .9rem var(--sans); }
+.skip:focus { top: 1rem; }
+
+.site {
+  position: relative; container-type: inline-size; margin-inline: auto; max-width: 1760px; overflow: hidden; background: var(--void);
+  --gut: 10.5cqw; --slope: 7.6cqw; --hair: .15cqw;
+  --fs-nm: 12.2cqw; --fs-h: 4.4cqw; --fs-org: 3.1cqw; --fs-lede: 1.32cqw; --fs-body: 1.05cqw; --fs-cap: .95cqw; --fs-small: 1.05cqw;
+  --ski: 7.6cqw;
+}
+.site section, .site footer { position: relative; overflow: hidden; }
+
+/* ---------- Type ---------- */
+.nm { font: 500 var(--fs-nm)/.82 var(--serif); letter-spacing: -.045em; }
+.h { font: 500 var(--fs-h)/1 var(--serif); letter-spacing: -.02em; }
+.org { font: 500 var(--fs-org)/1.05 var(--serif); letter-spacing: -.015em; }
+.lede { font: 400 var(--fs-lede)/1.3 var(--sans); color: var(--soft); }
+.body { font: 400 var(--fs-body)/1.55 var(--sans); color: var(--body); }
+.cap { font: 400 var(--fs-cap)/1.45 var(--sans); color: var(--muted); }
+.eyebrow { font: 500 var(--fs-small)/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.lnk { font: 500 var(--fs-small)/1.3 var(--sans); color: var(--ink); text-decoration: underline; text-underline-offset: .25em; text-decoration-color: #6d6c68; }
+.lnk:hover { text-decoration-color: currentColor; }
+.lnk, .study .back { position: relative; }
+
+/* ---------- Header: wordmark, theater mark dead center, nav ---------- */
+.top { position: absolute; left: 0; right: 0; top: 0; z-index: 5; height: 5.4cqw; font: 400 var(--fs-small)/1 var(--sans); }
+.top a, .top button { position: absolute; top: 0; height: 5.4cqw; display: flex; align-items: center; text-decoration: none; }
+.top .name { left: var(--gut); font-weight: 600; letter-spacing: -.01em; }
+.top nav a { color: var(--muted); }
+.top nav a:hover, .top nav a[aria-current] { color: var(--ink); }
+.top nav a:nth-child(1) { right: calc(var(--gut) + 7.6cqw); }
+.top nav a:nth-child(2) { right: var(--gut); }
+.theater-entry { left: 50%; width: 5cqw; margin-left: -2.5cqw; justify-content: center; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.theater-entry:hover { color: var(--ink); }
+.theater-entry svg { width: 2.5cqw; height: 1.5cqw; overflow: visible; }
+
+/* ---------- Opening: one wall, two planes. The sun is low on the left and the wall's own shadow line cuts it. ---------- */
+.hero { height: max(62.5cqw, 100svh); }
+.hero .wall { position: absolute; inset: 0; background: linear-gradient(116deg, var(--lit) 0 calc(50% + 3.9cqw), var(--shaded) calc(50% + 3.9cqw)); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - var(--slope))); }
+.hero .wall::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--slope) + var(--hair)); background: var(--lip); clip-path: polygon(0 0, 100% var(--slope), 100% 100%, 0 var(--hair)); }
+.hero .pt { position: absolute; left: 65.8cqw; top: 14.7cqw; width: 23.6cqw; height: 29.5cqw; object-fit: cover; clip-path: polygon(0 0, 100% 6%, 100% 100%, 0 94%); z-index: 1; }
+.hero .copy { position: absolute; left: var(--gut); top: 5.6cqw; width: 34cqw; z-index: 1; }
+/* A touch smaller than the other pages' titles: the opening carries more words under the name. */
+.hero .nm { font-size: 11.4cqw; }
+.hero .lede { margin-top: 2cqw; }
+/* The greeting is the one line set in the name's face: larger, italic, and in full ink. */
+.hero .hi { display: block; margin-bottom: .5cqw; font: italic 400 2.9cqw/1.1 var(--serif); letter-spacing: -.015em; color: var(--ink); }
+.hero .body { margin-top: .9cqw; width: 34cqw; }
+/* The two handles are the only thing in the opening a visitor might copy, so they stand out from the sentence. */
+.hero .body b { font-weight: 500; color: var(--ink); }
+.hero .lede + .body { margin-top: 1.3cqw; }
+
+.socials { display: flex; align-items: center; margin-top: .6cqw; margin-left: -.6cqw; }
+.socials a { display: flex; align-items: center; height: 3cqw; padding: 0 .6cqw; color: #a3a29e; text-decoration: none; font: 400 var(--fs-small)/1 var(--sans); transition: color .18s, transform .18s; }
+.socials .mail a { color: var(--ink); padding-right: 1.1cqw; }
+.socials svg { width: 1.3cqw; height: 1.3cqw; flex: none; transition: fill .18s; }
+.socials a:is(:hover, :focus-visible) { transform: translateY(-.14cqw); }
+.socials :is(.gh, .x):is(:hover, :focus-visible), .socials .mail a:is(:hover, :focus-visible) { color: #fff; }
+.socials .in:is(:hover, :focus-visible) { color: #378fe9; }
+.socials .ig:is(:hover, :focus-visible) svg { fill: url(#ig-hue); }
+.socials .lb circle { fill-opacity: .72; transition: fill .18s, fill-opacity .18s; }
+.socials .lb:is(:hover, :focus-visible) circle { fill-opacity: .92; }
+.socials .lb:is(:hover, :focus-visible) circle:nth-child(1) { fill: #ff8000; }
+.socials .lb:is(:hover, :focus-visible) circle:nth-child(2) { fill: #00e054; }
+.socials .lb:is(:hover, :focus-visible) circle:nth-child(3) { fill: #40bcf4; }
+.hues { position: absolute; width: 0; height: 0; }
+
+/* ---------- Floors. Each is one slab: --a --b are its top edge (left, right), --c --d its bottom edge (right, left). ---------- */
+.fl { position: absolute; inset: 0; background: var(--tone, #1d1d1d); clip-path: polygon(0 var(--a), 100% var(--b), 100% var(--c), 0 var(--d)); }
+.fl::before { content: ""; position: absolute; inset: 0; background: var(--edge); clip-path: polygon(0 var(--a), 100% var(--b), 100% calc(var(--b) + var(--hair)), 0 calc(var(--a) + var(--hair))); }
+.fl.plain::before { content: none; }
+
+/* An opening cut into a floor, built as a real recess. The script moves the eye (--ox, --oy) as it passes you. */
+.op { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); overflow: hidden; background: #040404; perspective: var(--P, 60cqw); perspective-origin: var(--ox, 50%) var(--oy, 50%); --dp: 3.4cqw; }
+.op > i, .op .bk { position: absolute; display: block; }
+.op .jt { left: 0; right: 0; top: 0; height: var(--dp); transform-origin: 50% 0; transform: rotateX(-90deg); background: #060606; }
+.op .jb { left: 0; right: 0; bottom: 0; height: var(--dp); transform-origin: 50% 100%; transform: rotateX(90deg); background: #3b3b3b; }
+.op .jl { left: 0; top: 0; bottom: 0; width: var(--dp); transform-origin: 0 50%; transform: rotateY(90deg); background: #0a0a0a; }
+.op .jr { right: 0; top: 0; bottom: 0; width: var(--dp); transform-origin: 100% 50%; transform: rotateY(-90deg); background: #2d2d2d; }
+.op .bk { inset: 0; transform: translateZ(calc(var(--dp) * -1)); background: #0c0c0c; }
+.op .bk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.op .bk::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .7); clip-path: polygon(0 0, 100% 0, 100% var(--sv, 1.5cqw), var(--su, 3cqw) var(--sv, 1.5cqw), var(--su, 3cqw) 100%, 0 100%); }
+
+.work { height: 140.4cqw; }
+.work .f1 { --a: .4cqw; --b: 8cqw; --c: 40.4cqw; --d: 46.4cqw; }
+.work .f2 { --a: 50.4cqw; --b: 44.4cqw; --c: 94.4cqw; --d: 88.4cqw; --tone: var(--panel); }
+.work .f3 { --a: 92.4cqw; --b: 98.4cqw; --c: 132.8cqw; --d: 140.4cqw; }
+.tx { position: absolute; left: var(--l); top: var(--t); width: 28cqw; z-index: 1; }
+.tx .body { margin-top: 1.5cqw; }
+.tx .cap { margin-top: 1.1cqw; }
+.tx .lnk { display: inline-block; margin-top: 1.3cqw; }
+.work .p1 .op { --l: 7cqw; --t: 11.4cqw; --w: 44cqw; --h: 22.2cqw; }
+.work .p1 .tx { --l: 61cqw; --t: 11cqw; }
+.work .p2 .op { --l: 50cqw; --t: 55.4cqw; --w: 44cqw; --h: 27.5cqw; }
+.work .p2 .tx { --l: 10.5cqw; --t: 56cqw; }
+.work .p3 .op { --l: 7cqw; --t: 105.4cqw; --w: 44cqw; --h: 27.5cqw; }
+.work .p3 .tx { --l: 61cqw; --t: 106cqw; }
+
+/* ---------- Experience: switchbacks. The folds between ramps are the lines he draws. ---------- */
+.exp { height: 92.57cqw; }
+.exp .f0 { --a: 7.6cqw; --b: 0cqw; --c: 92.57cqw; --d: 84.93cqw; --tone: var(--lit); }
+.exp .r1 { --a: 22.06cqw; --b: 14.48cqw; --c: 45.57cqw; --d: 37.93cqw; --tone: var(--panel); }
+.exp .r3 { --a: 69.07cqw; --b: 61.43cqw; --c: 92.57cqw; --d: 84.93cqw; --tone: var(--panel); }
+.exp > .h { position: absolute; left: var(--gut); top: 10.2cqw; z-index: 1; }
+.job { position: absolute; left: var(--l); top: var(--t); width: 54cqw; z-index: 1; }
+.job .cap { margin-top: .5cqw; }
+.job .body { margin-top: 1.2cqw; }
+.job .lnk { display: inline-block; margin-top: 1cqw; }
+.exp .j1 { --l: 36cqw; --t: 23.4cqw; }
+.exp .j2 { --l: 10.5cqw; --t: 46.6cqw; }
+.exp .j3 { --l: 36cqw; --t: 70.2cqw; }
+
+/* ---------- The end of the page: one more ramp, cut short. It is the band under the last fold, so it sits up
+   into the experience section's box (the alternative, a separate closing panel, was a screen of empty wall). ---------- */
+.foot { height: 15.24cqw; margin-top: -7.64cqw; }
+.foot .fl { --a: 0cqw; --b: 7.64cqw; --c: 15.24cqw; --d: 7.6cqw; --tone: var(--lit); }
+.cr { position: absolute; left: var(--gut); z-index: 1; font: 400 var(--fs-small)/1.3 var(--sans); color: var(--muted); white-space: nowrap; }
+.totop { position: absolute; z-index: 1; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+.foot .cr { top: 3.5cqw; }
+.foot .totop { right: 19cqw; top: 8.9cqw; }
+/* The lift, built by the script for each ride. Two drawings: shadows and seats under him, rope and steel over him. */
+svg.lift { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .3s; }
+svg.lift.over { z-index: 4; }
+/* It appears part by part, so only the going away is eased. */
+svg.lift.on { opacity: 1; transition: none; }
+svg.lift * { fill: none; }
+svg.lift .rope { stroke: #a5a4a0; }
+svg.lift .rope.back { stroke: #6d6c69; }
+svg.lift .steel { stroke: #c4c3be; }
+svg.lift .sheave { stroke: #8c8b87; }
+svg.lift .wheel { fill: #a5a4a0; }
+svg.lift .hub { fill: #242423; stroke: #c4c3be; }
+svg.lift .grip { fill: #d8d7d2; }
+svg.lift .pan { fill: #191918; }
+svg.lift .round { stroke-linecap: round; }
+svg.lift .shade { opacity: .42; }
+svg.lift .shade * { stroke: #000; }
+svg.lift .shade .solid { fill: #000; stroke: none; }
+
+/* ---------- The skier and his tracks. The snow is one canvas that the script keeps under the window. ---------- */
+canvas.snow { position: absolute; left: 0; top: 0; width: 100%; z-index: 2; pointer-events: none; }
+/* Old tracks melt before a new run. Only the melting is eased: fresh snow is simply there. */
+canvas.snow.melt { opacity: 0; transition: opacity .5s; }
+/* Hidden until the script has placed him: without that he sits at the page's top-left corner while it loads. */
+.ski { visibility: hidden; position: absolute; left: 0; top: 0; width: var(--ski); height: auto; z-index: 3; image-rendering: pixelated; pointer-events: none; will-change: transform; }
+.ski.shadow { filter: brightness(0); opacity: .85; z-index: 2; }
+
+/* ---------- Camera Roll: three rows, each hung along the same slope as every edge on the site.
+   A frame's top edge lies on its row's line, so --t is the row's height at the left margin and the frame drops with its --l. ---------- */
+.roll { height: 113cqw; background: var(--lit); }
+.roll > .h { position: absolute; left: var(--gut); top: 6.6cqw; z-index: 1; }
+.hang { position: absolute; left: var(--l); top: calc(var(--t) + (var(--l) - var(--gut)) * .076); width: calc(var(--w) * 1cqw); height: calc(var(--h) * 1cqw + var(--tilt)); z-index: 1; --tilt: calc(var(--w) * .076cqw); }
+.hang img, .hang::before { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: polygon(0 0, 100% var(--tilt), 100% 100%, 0 calc(100% - var(--tilt))); }
+.hang::before { content: ""; background: #090909; transform: translate(1.6cqw, .8cqw); }
+/* The caption hangs from the photo's lower left corner and follows the frame's tilt (4.35deg, the same slope as the clip). */
+.hang figcaption { position: absolute; left: 0; top: calc(100% - var(--tilt) + .7cqw); white-space: nowrap; transform-origin: 0 0; transform: rotate(4.35deg); }
+.roll .r1 { --t: 18cqw; --h: 16.8; }
+.roll .r2 { --t: 41.8cqw; --h: 18.25; }
+.roll .r3 { --t: 67.05cqw; --h: 25.8; }
+.roll .g01 { --w: 22.4; --l: 10.5cqw; }
+.roll .g03 { --w: 12.6; --l: 35.9cqw; }
+.roll .g02 { --w: 22.4; --l: 51.5cqw; }
+.roll .g06 { --w: 12.6; --l: 76.9cqw; }
+.roll .g04 { --w: 24.33; --l: 10.5cqw; }
+.roll .g05 { --w: 24.33; --l: 37.83cqw; }
+.roll .g08 { --w: 24.34; --l: 65.16cqw; }
+.roll .g07 { --w: 19.35; --l: 10.5cqw; }
+.roll .g10 { --w: 34.4; --l: 32.85cqw; }
+.roll .g09 { --w: 19.25; --l: 70.25cqw; }
+.roll .cr { bottom: 3cqw; }
+
+/* ---------- Case study: one reading column in normal flow, so blocks cannot overlap ---------- */
+.study { background: var(--lit); }
+/* A smaller skier beside a case study. Set on the page wrapper, which is what he sits in: he is not inside the article. */
+.site[data-k] { --ski: 5cqw; }
+.study .col { position: relative; z-index: 1; padding: 9cqw 19cqw 0; }
+.study .back { color: var(--muted); text-decoration: none; }
+.study .back:hover { color: var(--ink); }
+.study .eyebrow { margin-top: 5.4cqw; }
+.study .kt { margin-top: 1.8cqw; font: 500 12.2cqw/.9 var(--serif); letter-spacing: -.045em; }
+.study .kd { margin-top: 3.2cqw; width: 46cqw; font: italic 400 2.1cqw/1.32 var(--serif); color: var(--soft); }
+.study .kl { margin-top: 2.4cqw; display: flex; gap: 2.2cqw; }
+.study .hr { margin-top: 4.2cqw; height: .1cqw; background: var(--lip); }
+.study figure { margin-top: 4.2cqw; }
+.study .km { position: relative; aspect-ratio: var(--r, 1080 / 660); }
+.study .km .op { inset: 0; width: 100%; height: 100%; }
+.study figcaption { margin-top: 1.3cqw; text-align: center; }
+.study .ks { display: grid; grid-template-columns: 14cqw 1fr; column-gap: 4cqw; margin-top: 5.6cqw; }
+.study .ks h2 { font: 500 1.9cqw/1.15 var(--serif); letter-spacing: -.01em; }
+.study .ks p { font: 400 1.3cqw/1.62 var(--sans); color: #c4c3bf; }
+.study .ko p { font: 400 2.5cqw/1.26 var(--serif); letter-spacing: -.012em; color: var(--ink); }
+.study .next { position: relative; margin: 9cqw -19cqw 0; padding: 14cqw 19cqw 3.6cqw; background: #0b0b0b; clip-path: polygon(0 0, 100% var(--slope), 100% 100%, 0 100%); }
+.study .next::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--slope) + var(--hair)); background: var(--lip); clip-path: polygon(0 0, 100% var(--slope), 100% 100%, 0 var(--hair)); }
+.study .kn { display: inline-block; margin-top: 1.4cqw; font: 500 6.4cqw/1 var(--serif); letter-spacing: -.03em; text-decoration: none; }
+.study .kn span { display: inline-block; transition: transform .25s cubic-bezier(.3, 0, .2, 1); }
+.study .kn:hover span { transform: translateX(.8cqw); }
+.study .kf { margin-top: 7cqw; display: flex; justify-content: space-between; align-items: center; font: 400 var(--fs-small)/1.3 var(--sans); color: var(--muted); }
+.study .kf .totop { position: static; color: var(--muted); text-decoration: none; font: inherit; }
+.study .kf .totop:hover { color: var(--ink); }
+
+/* ---------- 404 ---------- */
+.lost { height: max(62.5cqw, 100svh); background: #030303; }
+.lost .slab { position: absolute; left: 0; right: 0; top: 0; height: 51.5cqw; background: linear-gradient(116deg, var(--lit) 0 calc(50% + 3.9cqw), var(--shaded) calc(50% + 3.9cqw)); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - var(--slope))); }
+.lost .slab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--slope) + var(--hair)); background: var(--lip); clip-path: polygon(0 0, 100% var(--slope), 100% 100%, 0 var(--hair)); }
+.lost .nm { position: absolute; left: var(--gut); top: 9cqw; z-index: 1; }
+.lost .ld { position: absolute; left: var(--gut); top: 32.4cqw; z-index: 1; font: 400 1.9cqw/1.3 var(--serif); color: var(--soft); }
+.lost .lnk { position: absolute; left: var(--gut); top: 37.4cqw; z-index: 1; }
+
+/* ---------- Narrow drawing: a 76cqw column, and a 19cqw lane that is his ---------- */
+@media (max-width: 1199px) {
+  .site {
+    max-width: 500px;
+    --gut: 5.1cqw; --slope: 11.3cqw; --hair: .4cqw;
+    --fs-nm: 19cqw; --fs-h: 11cqw; --fs-org: 7.4cqw; --fs-lede: 4.36cqw; --fs-body: 3.75cqw; --fs-cap: 3.3cqw; --fs-small: 3.85cqw;
+    --ski: 15cqw;
+  }
+
+  .top { height: 17.9cqw; }
+  .top a, .top button { height: 17.9cqw; }
+  .top nav a:nth-child(1) { right: calc(var(--gut) + 28.4cqw); }
+  .theater-entry { left: 38cqw; width: 11.8cqw; margin-left: 0; }
+  .theater-entry svg { width: 8.6cqw; height: 5.2cqw; }
+
+  /* The gap between the portrait and the name is his way across to the gutter, so it is wider than he is. */
+  .hero { height: 270cqw; }
+  .hero .nm { font-size: 19cqw; }
+  .hero .pt { left: 58cqw; top: 19cqw; width: 36.9cqw; height: 44cqw; clip-path: polygon(0 0, 100% 5%, 100% 100%, 0 95%); }
+  .hero .copy { top: 80cqw; width: 76cqw; }
+  .hero .lede { margin-top: 6cqw; }
+  .hero .hi { margin-bottom: 1.6cqw; font-size: 8.4cqw; }
+  .hero .body, .hero .lede + .body { margin-top: 3.4cqw; width: 76cqw; }
+  .socials { margin-top: 2.6cqw; margin-left: -1.7cqw; }
+  .socials a { height: 11.3cqw; padding: 0 1.7cqw; }
+  .socials .mail a { padding-right: 2.6cqw; }
+  .socials svg { width: 4.8cqw; height: 4.8cqw; }
+
+  .op { --dp: 6cqw; --P: 110cqw; --sv: 2.6cqw; --su: 0cqw; }
+  .work { height: 453.7cqw; }
+  .work .f1 { --a: .7cqw; --b: 12cqw; --c: 139.7cqw; --d: 147.7cqw; }
+  .work .f2 { --a: 152.7cqw; --b: 144.7cqw; --c: 301.7cqw; --d: 293.7cqw; }
+  .work .f3 { --a: 298.7cqw; --b: 306.7cqw; --c: 442.4cqw; --d: 453.7cqw; }
+  .tx { width: 76cqw; }
+  .tx .body { margin-top: 3.6cqw; }
+  .tx .cap { margin-top: 3.2cqw; }
+  .tx .lnk { margin-top: 2.2cqw; padding: 1.6cqw 0; }
+  .work .p1 .op { --l: 5cqw; --t: 17.7cqw; --w: 76cqw; --h: 38.4cqw; }
+  .work .p1 .tx { --l: 5cqw; --t: 62.7cqw; }
+  .work .p2 .op { --l: 19cqw; --t: 161.7cqw; --w: 76cqw; --h: 47.5cqw; }
+  .work .p2 .tx { --l: 19cqw; --t: 215.7cqw; }
+  .work .p3 .op { --l: 5cqw; --t: 315.7cqw; --w: 76cqw; --h: 47.5cqw; }
+  .work .p3 .tx { --l: 5cqw; --t: 369.7cqw; }
+
+  .exp { height: 330cqw; }
+  .exp .f0 { --a: 11.3cqw; --c: 330cqw; --d: 330cqw; }
+  .exp .r1 { --a: 121.07cqw; --b: 109.73cqw; --c: 239.07cqw; --d: 227.73cqw; }
+  .exp .r3 { display: none; }
+  .exp > .h { top: 19cqw; font-size: 13cqw; }
+  .job { width: 76cqw; }
+  .job .cap { margin-top: 2cqw; }
+  .job .body { margin-top: 3.6cqw; }
+  .job .lnk { margin-top: 1.8cqw; padding: 1.6cqw 0; }
+  .exp .j1 { --l: 5cqw; --t: 40cqw; }
+  .exp .j2 { --l: 19cqw; --t: 130cqw; }
+  .exp .j3 { --l: 5cqw; --t: 250cqw; }
+
+  .foot { height: 26cqw; margin-top: 0; }
+  .foot .fl { --b: 0cqw; --c: 26cqw; --d: 14.7cqw; }
+  .cr { font-size: 3.5cqw; }
+  .totop { padding: 2.4cqw 0; }
+  .foot .cr { top: 6.6cqw; }
+  .foot .totop { top: 3.4cqw; right: 26cqw; }
+
+  /* One column. Wide photos run the full width; tall ones go two to a row. */
+  .roll { height: 626cqw; }
+  .roll > .h { top: 17cqw; font-size: 13cqw; }
+  .hang::before { transform: translate(2.4cqw, 1.2cqw); }
+  .hang figcaption { top: calc(100% - var(--tilt) + 2cqw); }
+  .roll .hang { --w: 89.8; --h: 62; --l: 5.1cqw; }
+  .roll .tall { --w: 43.4; --h: 57.9; }
+  .roll .g06, .roll .g09 { --l: 51.5cqw; }
+  .roll .g01 { --t: 36cqw; }
+  .roll .g02 { --t: 109cqw; }
+  .roll .g03, .roll .g06 { --t: 182cqw; }
+  .roll .g04 { --t: 251cqw; }
+  .roll .g05 { --t: 324cqw; }
+  .roll .g07, .roll .g09 { --t: 397cqw; }
+  .roll .g08 { --t: 466cqw; }
+  .roll .g10 { --t: 539cqw; }
+  .roll .cr { bottom: 6cqw; }
+
+  .site[data-k-n] { --ski: 14cqw; }
+  .study .col { padding: 26cqw 19cqw 0 5cqw; }
+  .study .back { display: inline-block; padding: 2cqw 0; }
+  /* A press lands on a taller area than the words: the link is drawn the same size. */
+  .lnk::after, .study .back::after { content: ""; position: absolute; inset: -1.7cqw 0; }
+  .study .eyebrow { margin-top: 8cqw; font-size: 3.1cqw; letter-spacing: .1em; line-height: 1.5; }
+  .study .kt { margin-top: 3.4cqw; font-size: 18.6cqw; }
+  .study .kd { margin-top: 7cqw; width: auto; font-size: 5.3cqw; }
+  .study .kl { margin-top: 4cqw; gap: 6cqw; }
+  .study .kl .lnk { padding: 2cqw 0; }
+  .study .hr { margin-top: 7cqw; height: .26cqw; }
+  .study figure { margin-top: 9cqw; }
+  .study figcaption { margin-top: 3cqw; }
+  .study .ks { display: block; margin-top: 13cqw; }
+  .study .ks h2 { font-size: 6.4cqw; }
+  .study .ks p { margin-top: 3.4cqw; font-size: 4.1cqw; }
+  .study .ko p { font-size: 6.2cqw; }
+  .study .next { margin: 16cqw -19cqw 0 -5cqw; padding: 24cqw 19cqw 9cqw 5cqw; }
+  .study .kn { margin-top: 3cqw; font-size: 15cqw; }
+  .study .kf { margin-top: 14cqw; font-size: 3.5cqw; }
+  .study .kf .totop { padding: 2.4cqw 0; }
+
+  .lost { height: max(184cqw, 100svh); }
+  .lost .slab { height: 140cqw; }
+  .lost .nm { top: 44cqw; }
+  .lost .ld { top: 84cqw; width: 58cqw; font-size: 5.2cqw; }
+  .lost .lnk { top: 100cqw; padding: 2cqw 0; }
+}
+
+/* ---------- Theater: the intro is drawn inside the dialog, above the room, and dissolves onto it ---------- */
+.webgl-theater.is-raised { transition: none; }
+.webgl-theater .theater-return { top: 0; left: 0; right: 0; min-height: 0; display: block; margin-inline: auto; max-width: 1760px; container-type: inline-size; height: 5.4cqw; z-index: 3; }
+.webgl-theater .theater-back { position: absolute; left: 10.5cqw; top: 0; height: 5.4cqw; min-height: 0; padding: 0; font: 600 1.05cqw/1 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+@media (max-width: 1199px) {
+  .webgl-theater .theater-return { max-width: 500px; height: 17.9cqw; }
+  .webgl-theater .theater-back { left: 5.1cqw; height: 17.9cqw; font-size: 3.85cqw; }
+}
+.intro { position: absolute; inset: 0; z-index: 2; background: #060607; cursor: pointer; }
+.intro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro .lit { position: absolute; inset: 0; background: var(--lit); will-change: clip-path; }
+.intro path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.intro .seat { fill: #060607; }
+/* The drawing and the screen share one sheet, so they move as one when it eases back. */
+.intro .sheet { position: absolute; inset: 0; will-change: transform; }
+.intro .glow { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .socials a, .socials svg, .socials .lb circle, .study .kn span, svg.lift, canvas.snow.melt { transition: none; }
+  .socials a:is(:hover, :focus-visible) { transform: none; }
+}
+
+/* The global img rule sets display, which would otherwise beat the hidden attribute. */
+[hidden] { display: none !important; }
+
+/* No one-word last lines in the greeting; no stranded words in running text. */
+.hero .lede { text-wrap: balance; }
+.body, .study .ks p { text-wrap: pretty; }
+
+/* ---------- Variant only: "Thinking about". One slab, leaning the way the floors either side of it lean.
+   The list is in normal flow, so the slab is as tall as the words need and his line stretches to match. ---------- */
+.think { padding: 19cqw 0 15cqw; }
+.think .fl { --a: 7.6cqw; --b: 0cqw; --c: calc(100% - 7.6cqw); --d: 100%; --tone: var(--panel); }
+.think > .h { position: absolute; left: var(--gut); top: 10.2cqw; z-index: 1; }
+.think ol { position: relative; z-index: 1; margin-left: var(--gut); width: 56cqw; counter-reset: q; }
+.think li { position: relative; padding: 1.5cqw 0 1.5cqw 4.6cqw; border-top: var(--hair) solid var(--lip); counter-increment: q; }
+.think li:last-child { border-bottom: var(--hair) solid var(--lip); }
+.think li::before { content: counter(q, decimal-leading-zero); position: absolute; left: 0; top: 2.15cqw; font: 500 var(--fs-small)/1 var(--cond); letter-spacing: .14em; color: var(--muted); }
+.think h3 { font: 500 2.2cqw/1.15 var(--serif); letter-spacing: -.012em; }
+.think li .body { margin-top: .5cqw; }
+@media (max-width: 1199px) {
+  .think { padding: 40cqw 0 30cqw; }
+  .think .fl { --a: 11.3cqw; --c: calc(100% - 11.3cqw); }
+  .think > .h { top: 20cqw; font-size: 10.6cqw; }
+  .think ol { width: 76cqw; }
+  .think li { padding: 4.6cqw 0 4.6cqw 11cqw; }
+  .think li::before { top: 6.4cqw; font-size: 3.5cqw; }
+  .think h3 { font-size: 6.2cqw; }
+  .think li .body { margin-top: 1.6cqw; }
+}
+
+/* Generated by fl-build.js */
+.cast { text-shadow: 0.09cqw 0.044cqw 0 #101010, 0.18cqw 0.088cqw 0 #101010, 0.27cqw 0.132cqw 0 #101010, 0.36cqw 0.176cqw 0 #101010, 0.45cqw 0.220cqw 0 #101010, 0.54cqw 0.265cqw 0 #101010, 0.63cqw 0.309cqw 0 #101010, 0.72cqw 0.353cqw 0 #101010, 0.81cqw 0.397cqw 0 #101010, 0.90cqw 0.441cqw 0 #101010, 0.99cqw 0.485cqw 0 #101010, 1.08cqw 0.529cqw 0 #101010, 1.17cqw 0.573cqw 0 #101010, 1.26cqw 0.617cqw 0 #101010, 1.35cqw 0.661cqw 0 #101010, 1.44cqw 0.706cqw 0 #101010, 1.53cqw 0.750cqw 0 #101010, 1.62cqw 0.794cqw 0 #101010, 1.71cqw 0.838cqw 0 #101010, 1.80cqw 0.882cqw 0 #101010, 1.89cqw 0.926cqw 0 #101010, 1.98cqw 0.970cqw 0 #101010, 2.07cqw 1.014cqw 0 #101010, 2.16cqw 1.058cqw 0 #101010, 2.25cqw 1.103cqw 0 #101010, 2.34cqw 1.147cqw 0 #101010, 2.43cqw 1.191cqw 0 #101010, 2.52cqw 1.235cqw 0 #101010, 2.61cqw 1.279cqw 0 #101010, 2.70cqw 1.323cqw 0 #101010, 2.79cqw 1.367cqw 0 #101010, 2.88cqw 1.411cqw 0 #101010, 2.97cqw 1.455cqw 0 #101010, 3.06cqw 1.499cqw 0 #101010, 3.15cqw 1.543cqw 0 #101010, 3.24cqw 1.588cqw 0 #101010, 3.33cqw 1.632cqw 0 #101010, 3.42cqw 1.676cqw 0 #101010; }
+.cast.s { text-shadow: 0.09cqw 0.044cqw 0 #0d0d0d, 0.18cqw 0.088cqw 0 #0d0d0d, 0.27cqw 0.132cqw 0 #0d0d0d, 0.36cqw 0.176cqw 0 #0d0d0d, 0.45cqw 0.220cqw 0 #0d0d0d, 0.54cqw 0.265cqw 0 #0d0d0d, 0.63cqw 0.309cqw 0 #0d0d0d, 0.72cqw 0.353cqw 0 #0d0d0d, 0.81cqw 0.397cqw 0 #0d0d0d, 0.90cqw 0.441cqw 0 #0d0d0d, 0.99cqw 0.485cqw 0 #0d0d0d, 1.08cqw 0.529cqw 0 #0d0d0d, 1.17cqw 0.573cqw 0 #0d0d0d, 1.26cqw 0.617cqw 0 #0d0d0d, 1.35cqw 0.661cqw 0 #0d0d0d, 1.44cqw 0.706cqw 0 #0d0d0d, 1.53cqw 0.750cqw 0 #0d0d0d, 1.62cqw 0.794cqw 0 #0d0d0d; }
+@media (max-width: 1199px) {
+  .cast { text-shadow: 0.26cqw 0.127cqw 0 #101010, 0.52cqw 0.255cqw 0 #101010, 0.78cqw 0.382cqw 0 #101010, 1.04cqw 0.510cqw 0 #101010, 1.30cqw 0.637cqw 0 #101010, 1.56cqw 0.764cqw 0 #101010, 1.82cqw 0.892cqw 0 #101010, 2.08cqw 1.019cqw 0 #101010, 2.34cqw 1.147cqw 0 #101010, 2.60cqw 1.274cqw 0 #101010, 2.86cqw 1.401cqw 0 #101010, 3.12cqw 1.529cqw 0 #101010, 3.38cqw 1.656cqw 0 #101010, 3.64cqw 1.784cqw 0 #101010, 3.90cqw 1.911cqw 0 #101010, 4.16cqw 2.038cqw 0 #101010, 4.42cqw 2.166cqw 0 #101010, 4.68cqw 2.293cqw 0 #101010, 4.94cqw 2.421cqw 0 #101010, 5.20cqw 2.548cqw 0 #101010; }
+  .cast.s { text-shadow: 0.26cqw 0.127cqw 0 #0d0d0d, 0.52cqw 0.255cqw 0 #0d0d0d, 0.78cqw 0.382cqw 0 #0d0d0d, 1.04cqw 0.510cqw 0 #0d0d0d, 1.30cqw 0.637cqw 0 #0d0d0d, 1.56cqw 0.764cqw 0 #0d0d0d, 1.82cqw 0.892cqw 0 #0d0d0d, 2.08cqw 1.019cqw 0 #0d0d0d, 2.34cqw 1.147cqw 0 #0d0d0d, 2.60cqw 1.274cqw 0 #0d0d0d, 2.86cqw 1.401cqw 0 #0d0d0d, 3.12cqw 1.529cqw 0 #0d0d0d; }
+}

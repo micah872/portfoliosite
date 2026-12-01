@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f1f1f">
+<link rel="canonical" href="https://micahgao.com/work/studforge">
+<meta property="og:type" content="website">
+<meta property="og:title" content="StudForge · Micah Gao">
+<meta property="og:description" content="A tool that turns a prompt into a 3D environment for a robot swarm.">
+<meta property="og:url" content="https://micahgao.com/work/studforge">
+<meta property="og:image" content="https://micahgao.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>StudForge · Micah Gao</title>
+<meta name="description" content="A tool that turns a prompt into a 3D environment for a robot swarm.">
+<link rel="stylesheet" href="/assets/site.css?v=1796087931264">
+<link rel="stylesheet" href="/assets/theater.css">
+<link rel="stylesheet" href="/assets/film-quote.css">
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<a class="skip" href="#study">Skip to the case study</a>
+<div class="site" id="portfolio-shell" data-k=".7" data-k-n="2.4">
+
+  <header class="top">
+    <a class="name" href="/">micahgao.com</a>
+    <button type="button" class="theater-entry" id="theater-entry" aria-label="Open theater" aria-haspopup="dialog" aria-controls="theater" aria-expanded="false">
+      <svg viewBox="0 0 37 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6.75" cy="6.3" r="2.6"/>
+        <circle cx="12.45" cy="5.7" r="3.2"/>
+        <rect x="3.5" y="9" width="12.6" height="8.85" rx="1.65"/>
+        <path d="m16.1 11.65 4.05-2.1a.48.48 0 0 1 .7.43v6.87a.48.48 0 0 1-.7.43l-4.05-2.1"/>
+        <path d="M30.75 16.5v-9.2m-3.6 3.6 3.6-3.6 3.6 3.6"/>
+      </svg>
+    </button>
+    <nav aria-label="Site"><a href="/#work">Work</a><a href="/gallery">Camera Roll</a></nav>
+  </header>
+  <main>
+  <article class="study" id="study" data-wave="8 7 26 6 5" data-wave-n="89.4 3.2 40 34 8">
+    <div class="col">
+      <a class="lnk back" href="/#work"><span aria-hidden="true">← </span>Home</a>
+      <p class="eyebrow">UC Berkeley AI Hackathon 2026 · Top 10 finalist · 2nd in Engineering</p>
+      <h1 class="kt cast">StudForge</h1>
+      <p class="kd">A tool that turns a prompt into a 3D environment for a robot swarm.</p>
+      <p class="kl"><a class="lnk" href="https://github.com/kokonut121/studforge">GitHub<span aria-hidden="true"> ↗</span></a><a class="lnk" href="https://www.youtube.com/watch?v=-LjeM4XZLQg">Demo<span aria-hidden="true"> ↗</span></a><a class="lnk" href="https://devpost.com/software/studforge">Devpost<span aria-hidden="true"> ↗</span></a></p>
+      <div class="hr"></div>
+      <figure>
+        <div class="km" style="--r: 1120 / 700"><div class="op"><i class="jt"></i><i class="jb"></i><i class="jl"></i><i class="jr"></i><div class="bk"><img src="/assets/img/studforge.jpg" width="1120" height="700" alt="StudForge’s 3D viewer showing a brick maze, robot markers, and scene validation results." loading="lazy"></div></div></div>
+        <figcaption class="cap">A generated world in the StudForge viewer. Screenshot from the team’s Berkeley hackathon submission.</figcaption>
+      </figure>
+      <section class="ks"><h2>The problem</h2><p>Setting up a robot simulation can mean placing each wall and obstacle by hand. We wanted to start with a description of a scene and end up with a world that could be inspected and checked before a simulation ran.</p></section>
+      <section class="ks"><h2>What I built</h2><p>I built the real-time 3D frontend in TypeScript and React Three Fiber. It renders the generated world and robots, and adjusts the camera distance to fit worlds of different sizes. My teammates built the Python compiler that turns a prompt into structured scene data.</p></section>
+      <section class="ks"><h2>Where the demo ended</h2><p>The viewer could display the generated environment and the robots’ deployed positions. Streaming robot trajectories depended on a playback endpoint that was still unfinished at submission. Connecting that feed would let a viewer follow the run through the same scene.</p></section>
+      <section class="ks ko"><h2>Outcome</h2><p>We finished in the top 10 overall among more than 460 teams at the UC Berkeley AI Hackathon and placed second in the Engineering Track.</p></section>
+      <nav class="next" aria-label="Next project">
+        <p class="eyebrow">Next project</p>
+        <a class="kn" href="/work/burrow">Burrow <span aria-hidden="true">→</span></a>
+        <p class="kf"><span>© 2026 Micah Gao</span><a class="totop" href="#portfolio-shell">Back to top <span aria-hidden="true">↑</span></a></p>
+      </nav>
+    </div>
+  </article>
+  </main>
+
+  <canvas class="snow" aria-hidden="true"></canvas>
+  <img class="ski shadow" src="/assets/img/skier.png" alt="" width="176" height="123">
+  <img class="ski" src="/assets/img/skier.png" alt="" width="176" height="123">
+</div>
+
+<dialog class="webgl-theater" id="theater" aria-label="Theater">
+  <div class="theater-stage" id="theater-stage">
+    <picture class="theater-opening-plate" aria-hidden="true">
+      <source media="(max-aspect-ratio: 3/5)" srcset="/assets/auditorium/portrait.jpg">
+      <source media="(max-aspect-ratio: 1/1)" srcset="/assets/auditorium/tablet.jpg">
+      <source media="(max-aspect-ratio: 7/5)" srcset="/assets/auditorium/standard.jpg">
+      <source media="(min-aspect-ratio: 9/5)" srcset="/assets/auditorium/wide.jpg">
+      <img src="/assets/auditorium/desktop.jpg" alt="">
+    </picture>
+    <canvas id="theater-canvas" class="theater-canvas" aria-hidden="true"></canvas>
+    <div class="theater-projection" id="theater-projection">
+      <img class="theater-fallback" id="theater-fallback" alt="" hidden>
+      <div class="theater-caption" id="theater-caption" aria-live="polite">
+        <blockquote class="theater-quote" id="theater-quote" hidden></blockquote>
+        <span class="theater-film-title" id="theater-label"></span>
+      </div>
+      <button class="theater-advance" id="theater-advance" type="button" aria-label="Show next film" hidden></button>
+    </div>
+    <p class="theater-loading" id="theater-loading" role="status"></p>
+    <div class="intro" id="theater-intro" aria-hidden="true" hidden></div>
+    <div class="theater-return">
+      <button type="button" class="theater-back" id="theater-back" aria-label="Back to portfolio" autofocus>micahgao.com</button>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="/assets/intro.js?v=1796087931264"></script>
+<script type="module" src="/assets/theater.js?v=1796087931264"></script>
+<script type="module" src="/assets/site.js?v=1796087931264"></script>
+</body>
+</html>

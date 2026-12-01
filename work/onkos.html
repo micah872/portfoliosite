@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f1f1f">
+<link rel="canonical" href="https://micahgao.com/work/onkos">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Onkos · Micah Gao">
+<meta property="og:description" content="A hackathon prototype for screening patient profiles against oncology clinical trial criteria.">
+<meta property="og:url" content="https://micahgao.com/work/onkos">
+<meta property="og:image" content="https://micahgao.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Onkos · Micah Gao</title>
+<meta name="description" content="A hackathon prototype for screening patient profiles against oncology clinical trial criteria.">
+<link rel="stylesheet" href="/assets/site.css?v=1796087931264">
+<link rel="stylesheet" href="/assets/theater.css">
+<link rel="stylesheet" href="/assets/film-quote.css">
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<a class="skip" href="#study">Skip to the case study</a>
+<div class="site" id="portfolio-shell" data-k=".7" data-k-n="2.4">
+
+  <header class="top">
+    <a class="name" href="/">micahgao.com</a>
+    <button type="button" class="theater-entry" id="theater-entry" aria-label="Open theater" aria-haspopup="dialog" aria-controls="theater" aria-expanded="false">
+      <svg viewBox="0 0 37 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6.75" cy="6.3" r="2.6"/>
+        <circle cx="12.45" cy="5.7" r="3.2"/>
+        <rect x="3.5" y="9" width="12.6" height="8.85" rx="1.65"/>
+        <path d="m16.1 11.65 4.05-2.1a.48.48 0 0 1 .7.43v6.87a.48.48 0 0 1-.7.43l-4.05-2.1"/>
+        <path d="M30.75 16.5v-9.2m-3.6 3.6 3.6-3.6 3.6 3.6"/>
+      </svg>
+    </button>
+    <nav aria-label="Site"><a href="/#work">Work</a><a href="/gallery">Camera Roll</a></nav>
+  </header>
+  <main>
+  <article class="study" id="study" data-wave="8 7 26 6 5" data-wave-n="89.4 3.2 40 34 8">
+    <div class="col">
+      <a class="lnk back" href="/#work"><span aria-hidden="true">← </span>Home</a>
+      <p class="eyebrow">HackPrinceton 2026 · Regeneron Grand Prize</p>
+      <h1 class="kt cast">Onkos</h1>
+      <p class="kd">A hackathon prototype for screening patient profiles against oncology clinical trial criteria.</p>
+      <p class="kl"><a class="lnk" href="https://github.com/CodCodingCode/princeton">GitHub<span aria-hidden="true"> ↗</span></a><a class="lnk" href="https://www.youtube.com/watch?v=Gmhc5oXxXNI">Demo<span aria-hidden="true"> ↗</span></a><a class="lnk" href="https://devpost.com/software/onkos-dt4rg2">Devpost<span aria-hidden="true"> ↗</span></a></p>
+      <div class="hr"></div>
+      <figure>
+        <div class="km" style="--r: 960 / 600"><div class="op"><i class="jt"></i><i class="jb"></i><i class="jl"></i><i class="jr"></i><div class="bk"><img src="/assets/img/onkos.jpg" width="960" height="600" alt="Onkos trial screen showing the trial list and a map of recruiting sites." loading="lazy"></div></div></div>
+        <figcaption class="cap">The trial interface from the team’s public HackPrinceton submission.</figcaption>
+      </figure>
+      <section class="ks"><h2>The pivot</h2><p>We arrived at HackPrinceton working on canine oncology. After talking to Regeneron judges, we switched to human oncology and rebuilt the prototype around clinical trial matching during the competition.</p></section>
+      <section class="ks"><h2>What I built</h2><p>I implemented eligibility scoring and set up the model hosting and inference infrastructure. I self-hosted MediX-R1, a 30-billion-parameter medical vision-language model, on an NVIDIA GH200 using vLLM.</p></section>
+      <section class="ks"><h2>How the matching worked</h2><p>The team wired 29 recruiting oncology trials into the prototype and evaluated patient profiles across more than 20 eligibility criteria. Rules could distinguish a criterion the profile passed, one it failed, and one that needed more information. The trial view showed the individual checks so a reviewer could see what still needed to be verified.</p></section>
+      <section class="ks ko"><h2>Outcome</h2><p>We won the Regeneron Grand Prize for Best Use of AI for Clinical Trials. The award recognized the hackathon prototype and the screening workflow we demonstrated.</p></section>
+      <nav class="next" aria-label="Next project">
+        <p class="eyebrow">Next project</p>
+        <a class="kn" href="/work/studforge">StudForge <span aria-hidden="true">→</span></a>
+        <p class="kf"><span>© 2026 Micah Gao</span><a class="totop" href="#portfolio-shell">Back to top <span aria-hidden="true">↑</span></a></p>
+      </nav>
+    </div>
+  </article>
+  </main>
+
+  <canvas class="snow" aria-hidden="true"></canvas>
+  <img class="ski shadow" src="/assets/img/skier.png" alt="" width="176" height="123">
+  <img class="ski" src="/assets/img/skier.png" alt="" width="176" height="123">
+</div>
+
+<dialog class="webgl-theater" id="theater" aria-label="Theater">
+  <div class="theater-stage" id="theater-stage">
+    <picture class="theater-opening-plate" aria-hidden="true">
+      <source media="(max-aspect-ratio: 3/5)" srcset="/assets/auditorium/portrait.jpg">
+      <source media="(max-aspect-ratio: 1/1)" srcset="/assets/auditorium/tablet.jpg">
+      <source media="(max-aspect-ratio: 7/5)" srcset="/assets/auditorium/standard.jpg">
+      <source media="(min-aspect-ratio: 9/5)" srcset="/assets/auditorium/wide.jpg">
+      <img src="/assets/auditorium/desktop.jpg" alt="">
+    </picture>
+    <canvas id="theater-canvas" class="theater-canvas" aria-hidden="true"></canvas>
+    <div class="theater-projection" id="theater-projection">
+      <img class="theater-fallback" id="theater-fallback" alt="" hidden>
+      <div class="theater-caption" id="theater-caption" aria-live="polite">
+        <blockquote class="theater-quote" id="theater-quote" hidden></blockquote>
+        <span class="theater-film-title" id="theater-label"></span>
+      </div>
+      <button class="theater-advance" id="theater-advance" type="button" aria-label="Show next film" hidden></button>
+    </div>
+    <p class="theater-loading" id="theater-loading" role="status"></p>
+    <div class="intro" id="theater-intro" aria-hidden="true" hidden></div>
+    <div class="theater-return">
+      <button type="button" class="theater-back" id="theater-back" aria-label="Back to portfolio" autofocus>micahgao.com</button>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="/assets/intro.js?v=1796087931264"></script>
+<script type="module" src="/assets/theater.js?v=1796087931264"></script>
+<script type="module" src="/assets/site.js?v=1796087931264"></script>
+</body>
+</html>

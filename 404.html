@@ -1,60 +1,77 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f0f0d">
-  <title>404 — micah gao</title>
-  <meta name="robots" content="noindex">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='3' y='3' width='58' height='58' fill='%23f5f5f5' stroke='%230a0a0a' stroke-width='4'/><text x='32' y='49' font-family='Courier New, Courier, monospace' font-size='52' font-weight='700' text-anchor='middle' fill='%230a0a0a'>m</text></svg>">
-  <script>
-    /* set theme before first paint to avoid flash */
-    (function () {
-      var t = localStorage.getItem('theme');
-      if (t !== 'light' && t !== 'dark') t = 'dark';
-      document.documentElement.dataset.theme = t;
-      document.querySelector('meta[name="theme-color"]')
-        .setAttribute('content', t === 'dark' ? '#0f0f0d' : '#fafafa');
-    })();
-  </script>
-  <style>
-    :root {
-      --bg: #0f0f0d;
-      --fg: #f0eee8;
-      --fg-soft: #a8a49a;
-      color-scheme: dark;
-    }
-    :root[data-theme="light"] {
-      --bg: #fafafa;
-      --fg: #0a0a0a;
-      --fg-soft: #555;
-      color-scheme: light;
-    }
-    * { box-sizing: border-box; }
-    html { background: var(--bg); }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: 'Courier New', Courier, ui-monospace, monospace;
-      min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    main { text-align: center; }
-    h1 { font-size: clamp(48px, 10vw, 96px); margin: 0 0 8px; letter-spacing: -0.02em; }
-    p { color: var(--fg-soft); margin: 0 0 24px; }
-    a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
-    a:hover { opacity: 0.55; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f1f1f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Wrong turn · Micah Gao</title>
+<meta name="description" content="This page isn’t on the map.">
+<link rel="stylesheet" href="/assets/site.css?v=1796087931264">
+<link rel="stylesheet" href="/assets/theater.css">
+<link rel="stylesheet" href="/assets/film-quote.css">
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
+<div class="site" id="portfolio-shell" data-play="7">
+
+  <header class="top">
+    <a class="name" href="/">micahgao.com</a>
+    <button type="button" class="theater-entry" id="theater-entry" aria-label="Open theater" aria-haspopup="dialog" aria-controls="theater" aria-expanded="false">
+      <svg viewBox="0 0 37 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6.75" cy="6.3" r="2.6"/>
+        <circle cx="12.45" cy="5.7" r="3.2"/>
+        <rect x="3.5" y="9" width="12.6" height="8.85" rx="1.65"/>
+        <path d="m16.1 11.65 4.05-2.1a.48.48 0 0 1 .7.43v6.87a.48.48 0 0 1-.7.43l-4.05-2.1"/>
+        <path d="M30.75 16.5v-9.2m-3.6 3.6 3.6-3.6 3.6 3.6"/>
+      </svg>
+    </button>
+    <nav aria-label="Site"><a href="/#work">Work</a><a href="/gallery">Camera Roll</a></nav>
+  </header>
   <main>
-    <h1>404</h1>
-    <p>this page doesn't exist.</p>
-    <a href="/">back home</a>
+  <section class="lost">
+    <div class="slab"
+      data-run="M60 0 C62 10 55 18 58 28 C60 36 70 38 77 44.5 C79 46.5 80.5 48.2 81.5 49.6 | M88 54.2 C88.6 55 89.2 55.8 89.8 56.6"
+      data-run-n="M88 24 C88 44 89 66 86 86 C84 100 60 106 52 120 C50 124 49.2 129 48.6 133.4 | M45 152 C44.5 155 44 158 43.5 161"></div>
+    <h1 class="nm cast">Wrong<br>turn.</h1>
+    <p class="ld">This page isn’t on the map.</p>
+    <a class="lnk" href="/">Back to the top</a>
+  </section>
   </main>
+
+  <canvas class="snow" aria-hidden="true"></canvas>
+  <img class="ski shadow" src="/assets/img/skier.png" alt="" width="176" height="123">
+  <img class="ski" src="/assets/img/skier.png" alt="" width="176" height="123">
+</div>
+
+<dialog class="webgl-theater" id="theater" aria-label="Theater">
+  <div class="theater-stage" id="theater-stage">
+    <picture class="theater-opening-plate" aria-hidden="true">
+      <source media="(max-aspect-ratio: 3/5)" srcset="/assets/auditorium/portrait.jpg">
+      <source media="(max-aspect-ratio: 1/1)" srcset="/assets/auditorium/tablet.jpg">
+      <source media="(max-aspect-ratio: 7/5)" srcset="/assets/auditorium/standard.jpg">
+      <source media="(min-aspect-ratio: 9/5)" srcset="/assets/auditorium/wide.jpg">
+      <img src="/assets/auditorium/desktop.jpg" alt="">
+    </picture>
+    <canvas id="theater-canvas" class="theater-canvas" aria-hidden="true"></canvas>
+    <div class="theater-projection" id="theater-projection">
+      <img class="theater-fallback" id="theater-fallback" alt="" hidden>
+      <div class="theater-caption" id="theater-caption" aria-live="polite">
+        <blockquote class="theater-quote" id="theater-quote" hidden></blockquote>
+        <span class="theater-film-title" id="theater-label"></span>
+      </div>
+      <button class="theater-advance" id="theater-advance" type="button" aria-label="Show next film" hidden></button>
+    </div>
+    <p class="theater-loading" id="theater-loading" role="status"></p>
+    <div class="intro" id="theater-intro" aria-hidden="true" hidden></div>
+    <div class="theater-return">
+      <button type="button" class="theater-back" id="theater-back" aria-label="Back to portfolio" autofocus>micahgao.com</button>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="/assets/intro.js?v=1796087931264"></script>
+<script type="module" src="/assets/theater.js?v=1796087931264"></script>
+<script type="module" src="/assets/site.js?v=1796087931264"></script>
 </body>
 </html>

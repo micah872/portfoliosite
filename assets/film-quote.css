@@ -1,0 +1,49 @@
+.joi-frame {
+  container-type: inline-size;
+}
+
+.joi-frame .joi-quote {
+  position: absolute;
+  top: 15%;
+  right: 3%;
+  left: 63%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: 400 clamp(.8rem, 3.65cqi, 2.7rem)/1.08 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.032em;
+  text-align: left;
+  color: #f8ebf3;
+  text-shadow: 0 1px 7px #130a1c;
+  animation: focus-quote .48s .24s cubic-bezier(.25,.70,.38,1) both;
+}
+
+.joi-quote > span {
+  display: block;
+}
+
+.joi-quote em {
+  font-weight: 400;
+  color: #eac2de;
+}
+
+@container (max-width: 390px) {
+  .joi-frame .joi-quote {
+    top: 12%;
+    left: 62%;
+    font-size: clamp(.81rem, 4cqi, 1rem);
+  }
+  .joi-quote em {
+    display: block;
+  }
+}
+
+@keyframes focus-quote {
+  from { opacity: 0; filter: blur(.18em); }
+  40% { opacity: .75; filter: blur(.064em); }
+  to { opacity: 1; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .joi-frame .joi-quote { animation: none; }
+}
