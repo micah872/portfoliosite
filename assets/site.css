@@ -93,16 +93,10 @@ a { color: inherit; }
 .fl::before { content: ""; position: absolute; inset: 0; background: var(--edge); clip-path: polygon(0 var(--a), 100% var(--b), 100% calc(var(--b) + var(--hair)), 0 calc(var(--a) + var(--hair))); }
 .fl.plain::before { content: none; }
 
-/* An opening cut into a floor, built as a real recess. The script moves the eye (--ox, --oy) as it passes you. */
-.op { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); overflow: hidden; background: #040404; perspective: var(--P, 60cqw); perspective-origin: var(--ox, 50%) var(--oy, 50%); --dp: 3.4cqw; }
-.op > i, .op .bk { position: absolute; display: block; }
-.op .jt { left: 0; right: 0; top: 0; height: var(--dp); transform-origin: 50% 0; transform: rotateX(-90deg); background: #060606; }
-.op .jb { left: 0; right: 0; bottom: 0; height: var(--dp); transform-origin: 50% 100%; transform: rotateX(90deg); background: #3b3b3b; }
-.op .jl { left: 0; top: 0; bottom: 0; width: var(--dp); transform-origin: 0 50%; transform: rotateY(90deg); background: #0a0a0a; }
-.op .jr { right: 0; top: 0; bottom: 0; width: var(--dp); transform-origin: 100% 50%; transform: rotateY(-90deg); background: #2d2d2d; }
-.op .bk { inset: 0; transform: translateZ(calc(var(--dp) * -1)); background: #0c0c0c; }
-.op .bk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.op .bk::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .7); clip-path: polygon(0 0, 100% 0, 100% var(--sv, 1.5cqw), var(--su, 3cqw) var(--sv, 1.5cqw), var(--su, 3cqw) 100%, 0 100%); }
+/* A project's picture: a print on the wall, shown whole, throwing the same hard shadow as the lettering.
+   (It used to sit in a recess built in 3D, which cropped it and put a dark box round it.) */
+.op { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); background: #0c0c0c; box-shadow: 0 0 0 var(--hair) #2c2c2b, 1.5cqw .73cqw 0 #070707; }
+.op img { width: 100%; height: 100%; object-fit: cover; }
 
 .work { height: 140.4cqw; }
 .work .f1 { --a: .4cqw; --b: 8cqw; --c: 40.4cqw; --d: 46.4cqw; }
@@ -141,25 +135,6 @@ a { color: inherit; }
 .totop { position: absolute; z-index: 1; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
 .foot .cr { top: 3.5cqw; }
 .foot .totop { right: 19cqw; top: 8.9cqw; }
-/* The lift, built by the script for each ride. Two drawings: shadows and seats under him, rope and steel over him. */
-svg.lift { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .3s; }
-svg.lift.over { z-index: 4; }
-/* It appears part by part, so only the going away is eased. */
-svg.lift.on { opacity: 1; transition: none; }
-svg.lift * { fill: none; }
-svg.lift .rope { stroke: #a5a4a0; }
-svg.lift .rope.back { stroke: #6d6c69; }
-svg.lift .steel { stroke: #c4c3be; }
-svg.lift .sheave { stroke: #8c8b87; }
-svg.lift .wheel { fill: #a5a4a0; }
-svg.lift .hub { fill: #242423; stroke: #c4c3be; }
-svg.lift .grip { fill: #d8d7d2; }
-svg.lift .pan { fill: #191918; }
-svg.lift .round { stroke-linecap: round; }
-svg.lift .shade { opacity: .42; }
-svg.lift .shade * { stroke: #000; }
-svg.lift .shade .solid { fill: #000; stroke: none; }
-
 /* ---------- The skier and his tracks. The snow is one canvas that the script keeps under the window. ---------- */
 canvas.snow { position: absolute; left: 0; top: 0; width: 100%; z-index: 2; pointer-events: none; }
 /* Old tracks melt before a new run. Only the melting is eased: fresh snow is simply there. */
@@ -244,11 +219,11 @@ canvas.snow.melt { opacity: 0; transition: opacity .5s; }
   .theater-entry { left: 38cqw; width: 11.8cqw; margin-left: 0; }
   .theater-entry svg { width: 8.6cqw; height: 5.2cqw; }
 
-  /* The gap between the portrait and the name is his way across to the gutter, so it is wider than he is. */
-  .hero { height: 270cqw; }
+  /* The portrait heads the column, over the name, on the same left edge as the words. He comes in from the right, beside it. */
+  .hero { height: 272cqw; }
   .hero .nm { font-size: 19cqw; }
-  .hero .pt { left: 58cqw; top: 19cqw; width: 36.9cqw; height: 44cqw; clip-path: polygon(0 0, 100% 5%, 100% 100%, 0 95%); }
-  .hero .copy { top: 80cqw; width: 76cqw; }
+  .hero .pt { left: var(--gut); top: 17cqw; width: 48cqw; height: 60cqw; clip-path: polygon(0 0, 100% 4%, 100% 100%, 0 96%); }
+  .hero .copy { top: 82cqw; width: 76cqw; }
   .hero .lede { margin-top: 6cqw; }
   .hero .hi { margin-bottom: 1.6cqw; font-size: 8.4cqw; }
   .hero .body, .hero .lede + .body { margin-top: 3.4cqw; width: 76cqw; }
@@ -257,7 +232,7 @@ canvas.snow.melt { opacity: 0; transition: opacity .5s; }
   .socials .mail a { padding-right: 2.6cqw; }
   .socials svg { width: 4.8cqw; height: 4.8cqw; }
 
-  .op { --dp: 6cqw; --P: 110cqw; --sv: 2.6cqw; --su: 0cqw; }
+  .op { box-shadow: 0 0 0 var(--hair) #2c2c2b, 3.2cqw 1.56cqw 0 #070707; }
   .work { height: 453.7cqw; }
   .work .f1 { --a: .7cqw; --b: 12cqw; --c: 139.7cqw; --d: 147.7cqw; }
   .work .f2 { --a: 152.7cqw; --b: 144.7cqw; --c: 301.7cqw; --d: 293.7cqw; }
@@ -348,17 +323,16 @@ canvas.snow.melt { opacity: 0; transition: opacity .5s; }
   .webgl-theater .theater-return { max-width: 500px; height: 17.9cqw; }
   .webgl-theater .theater-back { left: 5.1cqw; height: 17.9cqw; font-size: 3.85cqw; }
 }
-.intro { position: absolute; inset: 0; z-index: 2; background: #060607; cursor: pointer; }
-.intro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The way into the theater. The room is dark, and the light that shows it spreads from the screen. */
+.intro { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #050506; cursor: pointer; }
+/* The dark, with a soft-edged opening in it that the script grows from the screen outwards. */
+.intro .dark { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(5, 5, 6, 0) 30%, rgba(5, 5, 6, .5) 55%, rgba(5, 5, 6, .88) 78%, #050506 100%); box-shadow: 0 0 0 1000vmax #050506; will-change: transform; }
+.intro .halo { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .intro .lit { position: absolute; inset: 0; background: var(--lit); will-change: clip-path; }
-.intro path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.intro .seat { fill: #060607; }
-/* The drawing and the screen share one sheet, so they move as one when it eases back. */
-.intro .sheet { position: absolute; inset: 0; will-change: transform; }
-.intro .glow { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; pointer-events: none; }
+.intro .lamp { position: absolute; inset: 0; opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .socials a, .socials svg, .socials .lb circle, .study .kn span, svg.lift, canvas.snow.melt { transition: none; }
+  .socials a, .socials svg, .socials .lb circle, .study .kn span, canvas.snow.melt { transition: none; }
   .socials a:is(:hover, :focus-visible) { transform: none; }
 }
 

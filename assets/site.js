@@ -3,13 +3,13 @@
 // whose height comes from its words, where the line is a wave generated to fit. data-fit says how tall the section
 // was drawn, so a taller window stretches the line with it. The script joins the lines into one course down the page:
 // he skis each piece and is in the air between pieces, so every edge between sections is a jump.
-// He does not ski uphill: scrolling back up leaves him and his tracks where they are.
+// He does not ski uphill: scrolling back up leaves him and his tracks where they are. Only "Back to top" takes
+// him back, by running the whole thing in reverse.
 //
-// The file runs in this order: building the course, drawing the snow, the frame loop, the lift, then start-up.
+// The file runs in this order: building the course, drawing the snow, the frame loop, back to the top, then start-up.
 const site = document.getElementById('portfolio-shell');
 const snow = site.querySelector('canvas.snow');
 const pen = snow.getContext('2d');
-const lift = site.querySelector('svg.lift');           // only on a page with a lift
 const ski = site.querySelector('.ski:not(.shadow)');
 const shadow = site.querySelector('.ski.shadow');
 const narrow = matchMedia('(max-width: 1199px)');
@@ -21,7 +21,6 @@ const SUN = [LIGHT[0] / Math.hypot(...LIGHT), LIGHT[1] / Math.hypot(...LIGHT)];
 const FLOOR = '#2c2c2b', GROOVE = '#070707', LIP = '#a9a8a4', GRAIN = '#ecebe8';
 const TONES = [.26, .44, .68, .95];
 const SPAN = 48;       // samples in each length of track
-const HOOK = 340;      // milliseconds he takes to turn round and be collected by his chair
 const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -37,7 +36,7 @@ let arriving = false;  // on his way in from the top of the page, at his own pac
 let carve = 0;         // how far his skis are turned into the current turn
 let impact = 0;        // the dip as he lands a jump, 1 fading to 0
 let turn = 0, turnGoal = 0; // the sideways stop
-let ride = null;       // set while he is on the lift
+let ride = null;       // set while "Back to top" is running him back up his line
 let timed = null;      // set on a page that plays his run on a clock: { e } is how much of it has played, 0 to 1
 let raf = 0, last = 0;
 let idleTimer, meltTimer;
@@ -232,10 +231,9 @@ function build() {
     }
   });
 
-  const ops = [...site.querySelectorAll('.op')].map(el => { const r = el.getBoundingClientRect(); return { el, left: r.left, top: r.top + scrollY, h: r.height }; });
   // shown and planted count the grains and pole marks laid so far; drawn is how far the tracks were last painted to;
   // loose holds the snow thrown by his stops, which is not part of the course.
-  course = { cq, K, skiWide, stance, reach, n, samples, spans, rib, grains, marks, landings, top0, ops, loose: [], stops: 0, shown: 0, planted: 0, drawn: 0, stale: true };
+  course = { cq, K, skiWide, stance, reach, n, samples, spans, rib, grains, marks, landings, top0, loose: [], stops: 0, shown: 0, planted: 0, drawn: 0, stale: true };
 }
 
 // One grain of snow: where it lies (x, y), where it left his ski (ox, oy), its half-width h, which of the four
@@ -342,7 +340,7 @@ function paint(box) {
 
 // Brings his tracks and the snow up to a point on the course. `live` is true when he is actually skiing past:
 // then the snow is thrown. When the course is only being brought up to date (a resize, a restored scroll) it is just there.
-// It only ever goes forward. Starting again is wipe()'s job.
+// Going forward it lays track and snow; going back (the rewind) it takes them up again.
 function trail(k, live, now = performance.now()) {
   const c = course;
   const fit = fitWindow(), all = fit === true || c.stale;
@@ -353,8 +351,19 @@ function trail(k, live, now = performance.now()) {
     if (x + m > box[2]) box[2] = x + m; if (y + m > box[3]) box[3] = y + m;
   };
   c.stale = false;
-  if (k > c.drawn) for (let i = Math.max(0, Math.floor(c.drawn) - 2), e = Math.min(c.n - 1, Math.ceil(k) + 1); i <= e; i++) grow(c.samples[i].x, c.samples[i].y, c.reach);
-  c.drawn = Math.max(c.drawn, k);
+  if (k < c.drawn) {
+    // Back up the line: the track closes behind him and the snow he threw from there is gone. The box is wide
+    // enough to take in the furthest that snow was thrown.
+    const wide = c.reach + 6 * c.K;
+    for (let i = Math.max(0, Math.floor(k) - 2), e = Math.min(c.n - 1, Math.ceil(c.drawn) + 1); i <= e; i++) grow(c.samples[i].x, c.samples[i].y, wide);
+    while (c.shown > 0 && c.grains[c.shown - 1].idx > k) c.grains[--c.shown].t0 = 0;
+    while (c.planted > 0 && c.marks[c.planted - 1].idx > k) c.planted--;
+    c.loose = c.loose.filter(g => g.idx <= k);
+    for (let j = flying.length - 1; j >= 0; j--) if (flying[j].idx > k) { flying[j].t0 = 0; flying.splice(j, 1); }
+  } else if (k > c.drawn) {
+    for (let i = Math.max(0, Math.floor(c.drawn) - 2), e = Math.min(c.n - 1, Math.ceil(k) + 1); i <= e; i++) grow(c.samples[i].x, c.samples[i].y, c.reach);
+  }
+  c.drawn = k;
   let thrown = 0;
   while (c.shown < c.grains.length && c.grains[c.shown].idx <= k) {
     const g = c.grains[c.shown++];
@@ -428,9 +437,10 @@ function tick(now) {
   const gap = now - last;
   const dt = gap > 120 || gap < 1 ? 16 : Math.min(48, gap);
   last = now;
-  // On the lift the script moves the page, in the same frame that places him, so the two cannot drift apart by a frame.
-  const S = ride ? haul(now) : scrollY;
-  const goal = timed ? timed.e * (c.n - 1) : Math.max(indexFor(S), at);
+  // On the way back up the script moves the page, in the same frame that places him, so the two cannot drift apart.
+  const back = !!ride;
+  const S = back ? haul(now) : scrollY;
+  const goal = timed ? timed.e * (c.n - 1) : back ? Math.min(indexFor(S), at) : Math.max(indexFor(S), at);
   // The scroll says where he is headed. He gets there on his own momentum: quick to start, easing in as he
   // arrives, so a notch of the wheel is a glide and not a jump. Slower on the run in from the top of the page.
   const was = at;
@@ -438,26 +448,19 @@ function tick(now) {
   else at += (goal - at) * (1 - Math.exp(-dt / (arriving ? 430 : 105)));
   if (Math.abs(goal - at) < .03) { at = goal; arriving = false; }
   const moving = still.matches ? 0 : clamp(Math.abs(at - was) / dt / .06, 0, 1);
-  trail(at, moving > .04, now);
+  trail(at, moving > .04 && at > was, now);
+  // The page gets to the top a moment before he does: the rewind is over when he has caught it up.
+  if (ride && ride.done && Math.abs(goal - at) < .05) endRewind();
   // Coming down off a jump he takes the landing in his legs: a quick dip that springs back.
   if (c.landings.some(l => l > was && l <= at)) impact = moving;
   impact *= Math.exp(-dt / 130);
 
-  const p = ride ? liftPose(now, S) : skiPose(moving);
-  if (!p) return;      // the ride ended in this frame and a new run has been started
+  const p = skiPose(moving);
   const h = (.5 + 5 * p.air) * c.K * (1 - .5 * impact);
   place(ski, p.x, p.y, p.heading, 1 + .34 * p.air - .13 * impact);
   place(shadow, p.x + LIGHT[0] * h, p.y + LIGHT[1] * h, p.heading, 1 + .1 * p.air - .13 * impact);
   pose.x = p.x; pose.y = p.y; pose.a = p.heading;
   if (!seen) show(true);
-
-  // Each opening shows you the side of its recess that faces you, so it shifts as it goes past.
-  const vh = innerHeight;
-  c.ops.forEach(o => {
-    if (o.top > S + vh * 1.5 || o.top + o.h < S - vh * .5) return;
-    o.el.style.setProperty('--ox', (innerWidth / 2 - o.left).toFixed(1) + 'px');
-    o.el.style.setProperty('--oy', (S + vh / 2 - o.top).toFixed(1) + 'px');
-  });
 
   // The theater holds its heavy work until the page is still. Tell it when he is moving without the page moving.
   window.flBusy = arriving || !!ride;
@@ -514,202 +517,47 @@ addEventListener('scroll', () => {
   queue();
 }, { passive: true });
 
-// ---------------------------------------------------------------- The lift
+// ---------------------------------------------------------------- Back to the top
 
-// "Back to top" puts up a chairlift from where he is standing to the top of his run and takes him up it, past the
-// tracks he has just made. He is off the top as the page arrives, and drops in again from the same place.
-function takeLift() {
-  const c = course, from = scrollY, vh = innerHeight;
-  const plain = () => scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
+// "Back to top" runs the film backwards. The page goes up and he goes back up his own line, facing the way he
+// came down, the tracks closing behind him and the snow gone, until both are where they were when the page first
+// settled. Nothing is drawn over the page for it, and his line was made to keep off the words.
+// (It used to be a chairlift. A rope from the bottom of the page to the top has to cross whatever lies between.)
+function rewind() {
+  const from = scrollY;
   if (ride) return;
-  // No lift on this page, or nothing to ride: just go up. Stopping at the top starts his next run.
-  if (still.matches || !lift || !c || !started || from < vh * .6) { plain(); return; }
-  const f0 = (pose.y * c.cq + c.top0 - from) / vh, top = c.samples[0];
-  if (f0 < .05 || f0 > 1.05 || pose.y - top.y < 20) { plain(); return; }
-  // from and sent: where the page was when he got on, and where the lift last put it. length: milliseconds for the
-  // climb. x0, y0, a0: where he stood and which way he faced. f0, fm, spot: how far down the window he is at the
-  // start, in the middle of the ride, and now. cut and over: when the visitor took the page back, and when he left the window.
-  const r = { t0: performance.now(), from, sent: from, grade: 0, length: clamp(1400 + from * .5, 2400, 3600), x0: pose.x, y0: pose.y, a0: pose.a, a1: Math.atan2(top.y - pose.y, top.x - pose.x), f0, fm: Math.min(f0, .56), spot: f0, cut: 0, over: 0, melted: false };
-  r.lift = stringLift(r, top);
-  ride = r;
-  turnGoal = 0;
-  // The class goes on the lift itself. (On the page wrapper it would have every element on the page restyled, twice a ride.)
-  lift.classList.add('on'); liftOver.classList.add('on');
-  for (const [name, opts] of HANDS) addEventListener(name, handBack, opts);
+  if (still.matches || !course || !started || timed || from < 8) {
+    scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
+    // With no motion wanted he is simply put back where the top of the page has him.
+    if (still.matches && course && started && !timed) { wipe(); at = indexFor(0); trail(at); queue(); }
+    return;
+  }
+  // from and sent: where the page was when it began, and where this last put it. length: milliseconds to the top.
+  ride = { t0: performance.now(), from, sent: from, length: clamp(1100 + from * .5, 1800, 3400), done: false };
+  arriving = false; turnGoal = 0;
+  for (const [name, opts] of HANDS) addEventListener(name, endRewind, opts);
   queue();
 }
-// Anything the visitor does to move the page themselves gives it back to them, and he finishes the ride on his own.
+// Anything the visitor does to move the page themselves ends it there, with him and his tracks as they stand.
 const HANDS = [['wheel', { passive: true }], ['touchstart', { passive: true }], ['pointerdown', { passive: true }], ['keydown', undefined]];
-function handBack() {
-  if (ride && !ride.cut && !ride.over) ride.cut = performance.now();
-  queue();
-}
-// Ends a ride wherever it has got to. The snow may already be melting for the new run, so that is undone here too.
-function cancelRide() {
-  for (const [name, opts] of HANDS) removeEventListener(name, handBack, opts);
+function endRewind() {
+  if (!ride) return;
+  for (const [name, opts] of HANDS) removeEventListener(name, endRewind, opts);
   ride = null;
-  lift.classList.remove('on'); liftOver.classList.remove('on');
-  snow.classList.remove('melt');
-}
-function endRide() {
-  cancelRide();
-  newRun();
+  queue();
 }
 
-// Moves the page for this frame of the ride and answers with where it now is.
+// Moves the page for this frame of the rewind and answers with where it now is.
 function haul(now) {
   const r = ride;
-  // If the page is not where the lift last put it, something else moved it (the scrollbar, say): hand it back.
-  if (!r.cut && Math.abs(scrollY - r.sent) > 3) handBack();
-  if (r.cut) return scrollY;
-  const g = r.grade = clamp((now - r.t0 - HOOK) / r.length, 0, 1);
+  // If the page is not where this last put it, something else moved it (the scrollbar, say): it is theirs.
+  if (Math.abs(scrollY - r.sent) > 3) { endRewind(); return scrollY; }
+  const g = clamp((now - r.t0) / r.length, 0, 1);
   scrollTo(0, r.from * (1 - g * g * g * (g * (g * 6 - 15) + 10)));
+  r.done = g === 1;
   return r.sent = scrollY;
 }
-
-// Him on the lift. He goes up the rope facing the way it goes, holding his place in the window while the page comes
-// down past him, then carries on off the top. Answers nothing once he has gone and the next run has begun.
-function liftPose(now, S) {
-  const c = course, r = ride, L = r.lift, hooked = smooth(0, HOOK, now - r.t0);
-  let spot;
-  if (r.cut) {
-    // The visitor took the page back: he finishes the ride on his own and the page is theirs.
-    const o = clamp((now - r.cut) / 560, 0, 1);
-    spot = mix(r.spot, -.3, o * o);
-    if (o === 1) r.over = r.over || now;
-  } else {
-    spot = r.spot = mix(mix(r.f0, r.fm, smooth(0, .4, r.grade)), -.24, smooth(.6, 1, r.grade));
-    if (r.grade === 1) r.over = r.over || now;
-  }
-  if ((r.cut || r.grade > 1 - 520 / r.length) && !r.melted) { r.melted = true; snow.classList.add('melt'); }
-  if (r.over && now - r.over > 200) { endRide(); return null; }
-  const y = (S + spot * innerHeight - c.top0) / c.cq, gone = (y - r.y0) / L.ty;
-  // Each tower gives the chair a knock as its grip runs over the sheaves. Before that, a slower swing as it takes his weight.
-  if (gone > L.towers[L.next]) { L.next++; L.knock = now; }
-  const swing = .07 * hooked * Math.exp(-(now - r.t0) / 900) * Math.sin((now - r.t0) / 150) + .04 * Math.exp(-(now - L.knock) / 220) * Math.sin((now - L.knock) / 48);
-  // While he turns round, his chair comes off the wheel and up behind him, slowing to collect him.
-  moveLift(L, gone - L.lead * (1 - hooked));
-  // He rides at the rope's height: his shadow is close under him at the station and furthest off at a tower.
-  return { x: r.x0 + L.tx * gone, y, heading: r.a0 + turnTo(r.a0, r.a1) * hooked + swing, air: hooked * (L.high(gone) / c.K - .5) / 5 };
-}
-
-// Builds the lift for one ride and answers with the parts the ride moves. It is a chairlift seen from above: a rope in
-// two strands round a wheel at the bottom, towers that carry both strands on a crossarm, and chairs hung from the rope,
-// his among them. It is drawn in the rope's own coordinates (along it, across it), so every part is a plain rectangle
-// or line. The rope and the chairs' grips go above him and the seats below: he hangs under the rope and sits on the seat.
-// Height is what the shadows are for. The rope is low at the station, climbs to the first tower and sags between
-// towers, and every shadow falls as far from its part as that part is high. So the rope's shadow is a row of shallow
-// scallops, and a chair's shadow drifts towards it and away again as the chair crosses a span.
-let liftOver = null;
-function stringLift(r, summit) {
-  const c = course, K = c.K, px = 1 / c.cq, gap = 2.6 * K, top = 3 * K, low = .3 * top, sag = .26 * top;
-  const len = Math.hypot(summit.x - r.x0, summit.y - r.y0), tx = (summit.x - r.x0) / len, ty = (summit.y - r.y0) / len, nx = -ty, ny = tx;
-  // Where a shadow falls for each unit of height, along the rope and across it.
-  const fa = LIGHT[0] * tx + LIGHT[1] * ty, fb = LIGHT[0] * nx + LIGHT[1] * ny;
-  // foot: the wheel. head: well past the top of the page. seatAt: his seat is behind the middle of the drawing of him.
-  const foot = -2.9 * K, head = len + 70, half = 1.9 * K, seatAt = -c.skiWide * .148, every = 34 * K, span = 46 * K;
-  const towers = [];
-  for (let a = 9 * K; a < len + span; a += span) towers.push(a);
-  const high = a => {
-    if (a <= foot) return low;
-    if (a < towers[0]) return low + (top - low) * smooth(foot, towers[0], a);
-    const u = (a - towers[0]) / span % 1;
-    return a >= towers[towers.length - 1] ? top : top - sag * 4 * u * (1 - u);
-  };
-  const fall = (a, b, h) => 'translate(' + (a + fa * h).toFixed(2) + ' ' + (b + fb * h).toFixed(2) + ')';
-  const w = n => (n * px).toFixed(3);
-
-  const view = '0 0 100 ' + (site.clientHeight / c.cq).toFixed(2), matrix = 'matrix(' + [tx, ty, nx, ny, r.x0, r.y0].map(v => v.toFixed(4)).join(' ') + ')';
-  if (!liftOver) { liftOver = lift.cloneNode(false); liftOver.classList.add('over'); site.append(liftOver); }
-  lift.setAttribute('viewBox', view); liftOver.setAttribute('viewBox', view);
-
-  // It puts itself up from the bottom: the rope runs out up the hill and each tower and chair appears as the rope reaches it.
-  const pace = innerHeight / c.cq / 420;
-  const late = (el, a) => { el.animate({ opacity: [0, 1] }, { duration: 160, delay: Math.max(0, a - foot) / pace, fill: 'backwards' }); return el; };
-  // A rope, or its shadow, running out. (A path and not a line: pathLength on a line is not honoured everywhere.)
-  const run = (cls, d, wide) => {
-    const el = mk('path', { class: cls, d, pathLength: 1, 'stroke-dasharray': 1, 'stroke-width': w(wide) });
-    el.animate({ strokeDashoffset: [1, 0] }, { duration: (head - foot) / pace, easing: 'linear', fill: 'backwards' });
-    return el;
-  };
-  const rope = (cls, b, wide) => run(cls, 'M' + foot.toFixed(2) + ' ' + b.toFixed(2) + 'L' + head.toFixed(2) + ' ' + b.toFixed(2), wide);
-  const ropeShadow = b => {
-    let d = '';
-    for (let a = foot; a <= head; a += 1.5 * K) d += (d ? 'L' : 'M') + (a + fa * high(a)).toFixed(2) + ' ' + (b + fb * high(a)).toFixed(2);
-    return run('', d, 1.6);
-  };
-
-  const under = mk('g', { transform: matrix }), over = mk('g', { transform: matrix }), shade = mk('g', { class: 'shade' }), seats = mk('g', {});
-  const clip = mk('clipPath', { id: 'lift-above-station' });
-  clip.append(mk('rect', { x: foot, y: -500, width: head - foot + 100, height: 1000 }));
-  // ups and downs: the sets of chairs on each strand. casts: every chair's shadow. next and knock: the tower he
-  // reaches next, and when he last passed one. lead: how far back his chair starts.
-  const L = { ups: [], downs: [], casts: [], towers, high, fa, fb, tx, ty, next: 0, knock: -1e9, lead: 2.7 * K, radius: gap / 2, hub: foot.toFixed(2) + ' ' + (gap / 2).toFixed(2) };
-  // A set of chairs that moves as one. Clipped at the wheel, where a chair leaves one strand for the other.
-  const band = (parent, list) => { const hold = mk('g', { 'clip-path': 'url(#lift-above-station)' }), g = mk('g', {}); hold.append(g); parent.append(hold); list.push(g); return g; };
-
-  shade.append(ropeShadow(0), ropeShadow(gap), late(mk('circle', { r: gap / 2, transform: fall(foot, gap / 2, low), 'stroke-width': w(1.6) }), foot));
-  over.append(rope('rope back', gap, 1.1), rope('rope', 0, 1.3));
-  // The wheel, turning with the rope.
-  const wheel = mk('g', {});
-  L.spokes = mk('g', {});
-  for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3, dx = Math.cos(a) * gap / 2, dy = Math.sin(a) * gap / 2; L.spokes.append(mk('line', { class: 'rope back', x1: foot - dx, y1: gap / 2 - dy, x2: foot + dx, y2: gap / 2 + dy, 'stroke-width': w(1) })); }
-  wheel.append(L.spokes, mk('circle', { class: 'rope', cx: foot, cy: gap / 2, r: gap / 2, 'stroke-width': w(1.3) }), mk('circle', { class: 'hub', cx: foot, cy: gap / 2, r: .3 * K, 'stroke-width': w(1.2) }));
-  over.append(late(wheel, foot));
-
-  for (const a of towers) {
-    // The mast stands on the ground, so its shadow starts at its foot and runs out to the shadow of the crossarm.
-    shade.append(late(mk('line', { x1: a, y1: gap / 2, x2: a + fa * top, y2: gap / 2 + fb * top, 'stroke-width': w(2.6) }), a));
-    // The crossarm, with a train of sheaves over each strand. Its shadow is the same shape in one piece.
-    const cast = mk('g', { transform: fall(a, 0, top) }), arm = mk('g', { transform: fall(a, 0, 0) });
-    cast.append(mk('line', { x1: 0, y1: -.7 * K, x2: 0, y2: gap + .7 * K, 'stroke-width': w(2.4) }));
-    arm.append(mk('line', { class: 'steel', x1: 0, y1: -.7 * K, x2: 0, y2: gap + .7 * K, 'stroke-width': w(2.4) }));
-    for (const b of [0, gap]) {
-      cast.append(mk('line', { class: 'round', x1: -1.15 * K, y1: b, x2: 1.15 * K, y2: b, 'stroke-width': w(3.4) }));
-      arm.append(mk('line', { class: 'sheave', x1: -1.15 * K, y1: b, x2: 1.15 * K, y2: b, 'stroke-width': w(1.2) }));
-      for (const along of [-.96, -.32, .32, .96]) arm.append(mk('circle', { class: 'wheel', cx: along * K, cy: b, r: .17 * K }));
-    }
-    arm.append(mk('circle', { class: 'hub', cx: 0, cy: gap / 2, r: .34 * K, 'stroke-width': w(1.2) }));
-    shade.append(late(cast, a));
-    over.append(late(arm, a));
-  }
-
-  const bands = { 1: [band(seats, L.ups), band(shade, L.ups), band(over, L.ups)], [-1]: [band(seats, L.downs), band(shade, L.downs), band(over, L.downs)] };
-  // A chair from above: the seat, a back along the edge behind the rider, an arm at each end, and the bail that hangs it
-  // from its grip on the rope. `way` is 1 going up and -1 coming down, because riders face the way they are going.
-  const chair = (a, b, way) => {
-    const [seatG, castG, gripG] = bands[way], seat = mk('g', { transform: fall(a, b, 0) }), back = -.5 * K * way, front = .46 * K * way;
-    seat.append(
-      mk('rect', { class: 'pan', x: -.5 * K, y: -half * .97, width: K, height: half * 1.94, rx: .2 * K }),
-      mk('line', { class: 'rope', x1: back, y1: -half, x2: front, y2: -half, 'stroke-width': w(1.1) }),
-      mk('line', { class: 'rope', x1: back, y1: half, x2: front, y2: half, 'stroke-width': w(1.1) }),
-      mk('line', { class: 'rope', x1: back, y1: 0, x2: 0, y2: 0, 'stroke-width': w(1.1) }),
-      mk('line', { class: 'steel round', x1: back, y1: -half, x2: back, y2: half, 'stroke-width': w(2.2) }));
-    seatG.append(late(seat, a));
-    const cast = mk('rect', { class: 'solid', x: a - .55 * K, y: b - half, width: K, height: 2 * half, rx: .22 * K });
-    castG.append(late(cast, a));
-    L.casts.push({ el: cast, a, way });
-    gripG.append(late(mk('rect', { class: 'grip', x: a - .42 * K, y: b - .14 * K, width: .84 * K, height: .28 * K, rx: .1 * K }), a));
-  };
-  for (let j = -3; j <= 5; j++) chair(seatAt + j * every, 0, 1);
-  for (let a = every * .5; a < 2 * len + 160; a += every) chair(a, gap, -1);
-
-  under.append(shade, seats);
-  lift.replaceChildren(clip, under);
-  liftOver.replaceChildren(over);
-  moveLift(L, -L.lead);
-  return L;
-}
-
-// Runs the rope on by `rope` page units: the chairs on his strand go up with it and the empties on the other come down.
-function moveLift(L, rope) {
-  const up = 'translate(' + rope.toFixed(2) + ' 0)', down = 'translate(' + (-rope).toFixed(2) + ' 0)';
-  for (const g of L.ups) g.setAttribute('transform', up);
-  for (const g of L.downs) g.setAttribute('transform', down);
-  L.spokes.setAttribute('transform', 'rotate(' + (rope / L.radius * 57.3).toFixed(1) + ' ' + L.hub + ')');
-  for (const s of L.casts) { const h = L.high(s.a + s.way * rope); s.el.setAttribute('transform', 'translate(' + (L.fa * h).toFixed(2) + ' ' + (L.fb * h).toFixed(2) + ')'); }
-}
-document.querySelectorAll('.totop').forEach(b => b.addEventListener('click', e => { e.preventDefault(); takeLift(); }));
+document.querySelectorAll('.totop').forEach(b => b.addEventListener('click', e => { e.preventDefault(); rewind(); }));
 
 // ---------------------------------------------------------------- Start-up, and changes of layout
 
@@ -737,7 +585,7 @@ function relayout() {
   // window. On his way in he keeps his place instead, as a share of the course: the layout can change under him then
   // (a scrollbar appears, a font arrives), and putting him where the scroll says would end that run on the spot.
   const share = course ? at / course.n : 0;
-  if (ride) cancelRide();
+  endRewind();
   build();
   if (!course) { window.flBusy = false; return; }
   at = !started ? 0 : timed ? timed.e * (course.n - 1) : arriving ? Math.min(course.n - 1, share * course.n) : indexFor(scrollY);
@@ -754,8 +602,8 @@ addEventListener('resize', () => { if (course && Math.abs(innerHeight - tall) > 
 // Coming back to the page (from another tab, or from the back-forward cache) picks up wherever the scroll now is.
 addEventListener('pageshow', queue);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) queue(); });
-// If the visitor turns reduced motion on mid-ride, stop the ride there.
-still.addEventListener('change', () => { if (ride) cancelRide(); queue(); });
+// If the visitor turns reduced motion on partway back up, stop there.
+still.addEventListener('change', () => { endRewind(); queue(); });
 
 // The first run starts once the type is in and the page has stopped moving under him.
 // (But not for ever: on a slow connection the type can take seconds, and he should not stand waiting for it. If it
