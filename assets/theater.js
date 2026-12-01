@@ -287,6 +287,7 @@ async function enter() {
   }, 1200);
   opener.setAttribute('aria-expanded', 'true');
   dialog.showModal();
+  dialog.focus({ preventScroll: true });
   root.classList.add('theater-open');
   raiseTheater();
   const travel = dialog.getAnimations().find(animation => animation.transitionProperty === 'transform');

@@ -318,6 +318,9 @@ canvas.snow.melt { opacity: 0; transition: opacity .5s; }
 /* ---------- Theater: the intro is drawn inside the dialog, above the room, and dissolves onto it ---------- */
 .webgl-theater.is-raised { transition: none; }
 .webgl-theater .theater-return { top: 0; left: 0; right: 0; min-height: 0; display: block; margin-inline: auto; max-width: 1760px; container-type: inline-size; height: 5.4cqw; z-index: 3; }
+/* The theater takes focus when it opens, so that no control is ringed until someone tabs to one. It is the whole
+   window, so a ring round it would only be a line at the edges of the screen. */
+.webgl-theater:focus, .webgl-theater:focus-visible { outline: none; }
 .webgl-theater .theater-back { position: absolute; left: 10.5cqw; top: 0; height: 5.4cqw; min-height: 0; padding: 0; font: 600 1.05cqw/1 var(--sans); letter-spacing: -.01em; color: var(--ink); }
 @media (max-width: 1199px) {
   .webgl-theater .theater-return { max-width: 500px; height: 17.9cqw; }
