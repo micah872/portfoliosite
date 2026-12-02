@@ -80,7 +80,9 @@ function leaveTheater() {
   const close = () => {
     if (dialog.open && leavingVisit === visit) dialog.close();
   };
-  if (travel) travel.finished.then(close, close);
+  const away = window.flIntro?.leave?.();
+  if (away) away.then(close, close);
+  else if (travel) travel.finished.then(close, close);
   else close();
 }
 

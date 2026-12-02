@@ -593,6 +593,9 @@ function play(seconds) {
 
 let width = 0, height = 0, relayTimer;
 function relayout() {
+  // Not while the theater is open. The page may be on its way to the screen or back, moved by a transform, and a
+  // course measured then is measured wrong. It is looked at again once the theater has closed.
+  if (document.documentElement.classList.contains('theater-open')) { clearTimeout(relayTimer); relayTimer = setTimeout(relayout, 250); return; }
   if (site.clientWidth === width && site.clientHeight === height) return;
   width = site.clientWidth; height = site.clientHeight; tall = innerHeight;
   // A new layout is a new course. Once he has arrived he goes where the scroll says, so he is never left outside the

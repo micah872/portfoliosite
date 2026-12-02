@@ -335,13 +335,25 @@ canvas.snow.melt { opacity: 0; transition: opacity .5s; }
 @media (min-width: 700px) and (max-width: 1199px) {
   .site, .webgl-theater .theater-return { max-width: 620px; }
 }
-/* The way into the theater. The room is dark, and the light that shows it spreads from the screen. */
-.intro { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #050506; cursor: pointer; }
-/* The dark, with a soft-edged opening in it that the script grows from the screen outwards. */
-.intro .dark { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(5, 5, 6, 0) 30%, rgba(5, 5, 6, .5) 55%, rgba(5, 5, 6, .88) 78%, #050506 100%); box-shadow: 0 0 0 1000vmax #050506; will-change: transform; }
-.intro .halo { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-.intro .lit { position: absolute; inset: 0; background: var(--lit); will-change: clip-path; }
-.intro .lamp { position: absolute; inset: 0; opacity: 0; }
+/* The way into the theater (intro.js): the page goes back onto the screen and the room is drafted round it in
+   pencil. While the page can still be seen, nothing of the theater is laid over it: its window, its stage and the
+   sheet are clear, and the dark round the page is the site's own. Once the lamp is on the screen they are dark again. */
+.webgl-theater.is-building, .webgl-theater.is-building .theater-stage, .webgl-theater.is-building .intro { background: transparent; }
+.webgl-theater.is-building .theater-opening-plate, .webgl-theater.is-building .theater-loading { visibility: hidden; }
+/* The theater hides the scrollbar of the page beneath it, which would make the page wider by the bar. The page is
+   held to the width it had (intro.js writes it down). */
+.theater-building.theater-open { padding-right: calc(100vw - var(--theater-page, 100vw)); }
+/* With the window's own scrolling off, the body's `overflow-x: hidden` makes the body a scroller of its own, and the
+   nudge the theater gives the page was enough to put a scrollbar in it, narrowing the page under the theater. */
+.theater-open body { overflow: hidden; }
+.intro { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #060607; cursor: pointer; }
+.intro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The projector's lamp on the drawn screen. */
+.intro .lit { position: absolute; inset: 0; opacity: 0; }
+.intro path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.intro .seat { fill: #060607; }
+.intro .sheet { position: absolute; inset: 0; }
+.intro .glow { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .socials a, .socials svg, .socials .lb circle, .study .kn span, canvas.snow.melt { transition: none; }
