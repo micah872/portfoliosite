@@ -536,6 +536,19 @@ function settle(mine, sheet, lit, glow) {
   if (ready()) leave();
 }
 
+// When the theater closes, focus goes back to the button that opened it, which is right: someone using a keyboard
+// is put back where they were. But a browser then decides for itself whether to ring the button, and a phone
+// rings it, for someone who only ever pressed the screen. So it is not left to the browser. A keyboard used to
+// open the theater (a click that no pointer made counts no presses) or inside it means a ring; otherwise the
+// button comes back quiet, and stays quiet until a key is pressed or focus moves on.
+let keyed = false;
+opener.addEventListener('click', event => { keyed = event.detail === 0; }, { capture: true });
+dialog.addEventListener('keydown', () => { keyed = true; }, { capture: true });
+dialog.addEventListener('close', () => { opener.classList.toggle('is-quiet', !keyed); });
+const ringAgain = () => opener.classList.remove('is-quiet');
+opener.addEventListener('blur', ringAgain);
+addEventListener('keydown', ringAgain, { capture: true });
+
 // Before the theater's own listener, which opens its window: the window has to be clear by then.
 opener.addEventListener('click', begin, { capture: true });
 if (location.hash === '#theater') begin();

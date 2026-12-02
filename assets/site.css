@@ -326,6 +326,9 @@ canvas.snow.melt { opacity: 0; transition: opacity .5s; }
 /* The theater takes focus when it opens, so that no control is ringed until someone tabs to one. It is the whole
    window, so a ring round it would only be a line at the edges of the screen. */
 .webgl-theater:focus, .webgl-theater:focus-visible { outline: none; }
+/* Coming back from the theater, focus returns to its button. It is ringed only for someone who has used a keyboard
+   (intro.js decides): a phone would otherwise ring it for a visitor who only pressed the screen. */
+.theater-entry.is-quiet:focus, .theater-entry.is-quiet:focus-visible { outline: none; }
 .webgl-theater .theater-back { position: absolute; left: 10.5cqw; top: 0; height: 5.4cqw; min-height: 0; padding: 0; font: 600 1.05cqw/1 var(--sans); letter-spacing: -.01em; color: var(--ink); }
 @media (max-width: 1199px) {
   .webgl-theater .theater-return { max-width: 500px; height: 17.9cqw; }
